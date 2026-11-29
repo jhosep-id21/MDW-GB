@@ -27,6 +27,7 @@ import java.time.ZoneId;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -75,6 +76,23 @@ class GreenbyteApplicationTests {
                         .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 404)
                         .requestAttr(RequestDispatcher.ERROR_REQUEST_URI, ruta))
                 .andExpect(status().isNotFound())
+                .andExpect(content().string(containsString("Volver al inicio")))
+                .andExpect(content().string(containsString("href=\"/\"")));
+    }
+
+    @Test
+    void rolSinPermisoObtienePaginaDeAccesoDenegado() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockHttpSession cliente = new MockHttpSession();
+        cliente.setAttribute("rol", "CLIENTE");
+        String ruta = "/gestor";
+        mvc.perform(get(ruta).session(cliente)).andExpect(status().isForbidden());
+
+        mvc.perform(get("/error").session(cliente).accept(MediaType.TEXT_HTML)
+                        .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 403)
+                        .requestAttr(RequestDispatcher.ERROR_REQUEST_URI, ruta))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(containsString("Acceso denegado")))
                 .andExpect(content().string(containsString("Volver al inicio")))
                 .andExpect(content().string(containsString("href=\"/\"")));
     }
@@ -165,12 +183,14 @@ class GreenbyteApplicationTests {
         String token = (String) sesion.getAttribute("tokenCambioRol");
 
         mvc.perform(get("/elegir-rol").session(sesion)).andExpect(status().isOk());
-        mvc.perform(get("/administrador").session(sesion)).andExpect(status().isForbidden());
+        mvc.perform(get("/administrador/usuarios").session(sesion)).andExpect(status().isForbidden());
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "ADMIN").param("token", "incorrecto"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "ADMIN").param("token", token))
-                .andExpect(redirectedUrl("/administrador"));
+                .andExpect(redirectedUrl("/"));
         mvc.perform(get("/administrador").session(sesion))
+                .andExpect(redirectedUrl("/administrador/usuarios"));
+        mvc.perform(get("/administrador/usuarios").session(sesion))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Rol activo: Administrador")))
                 .andExpect(content().string(containsString("Cambiar rol")))
@@ -178,14 +198,14 @@ class GreenbyteApplicationTests {
                 .andExpect(content().string(not(containsString("id=\"buscador-productos\""))));
         mvc.perform(get("/gestor").session(sesion)).andExpect(status().isForbidden());
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "GESTOR").param("token", token))
-                .andExpect(redirectedUrl("/gestor"));
+                .andExpect(redirectedUrl("/"));
         mvc.perform(get("/gestor").session(sesion))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Rol activo: Gestor")))
                 .andExpect(content().string(containsString("Cambiar rol")))
                 .andExpect(content().string(not(containsString("id=\"panel-carrito\""))))
                 .andExpect(content().string(not(containsString("id=\"buscador-productos\""))));
-        mvc.perform(get("/administrador").session(sesion)).andExpect(status().isForbidden());
+        mvc.perform(get("/administrador/usuarios").session(sesion)).andExpect(status().isForbidden());
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "CLIENTE").param("token", token))
                 .andExpect(redirectedUrl("/"));
         mvc.perform(get("/manual-byte").session(sesion)).andExpect(status().isOk());
@@ -205,7 +225,7 @@ class GreenbyteApplicationTests {
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "ADMIN").param("token", token))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "GESTOR").param("token", token))
-                .andExpect(redirectedUrl("/gestor"));
+                .andExpect(redirectedUrl("/"));
         mvc.perform(get("/manual-byte").session(sesion)).andExpect(redirectedUrl("/elegir-rol"));
     }
 
@@ -216,7 +236,7 @@ class GreenbyteApplicationTests {
         sesion.setAttribute("rol", "GESTOR");
         sesion.setAttribute("tokenCambioRol", "token-de-prueba");
         LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
-        mvc.perform(get("/gestor/categorias")).andExpect(status().isForbidden());
+        mvc.perform(get("/gestor/categorias")).andExpect(redirectedUrl("/"));
         mvc.perform(get("/gestor/categorias").session(sesion))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("action=\"/gestor/categorias\"")));
@@ -245,7 +265,7 @@ class GreenbyteApplicationTests {
         mvc.perform(get("/productos"))
                 .andExpect(content().string(containsString("value=\"Planta de Navidad\"")));
 
-        mvc.perform(get("/gestor/campanias")).andExpect(status().isForbidden());
+        mvc.perform(get("/gestor/campanias")).andExpect(redirectedUrl("/"));
         mvc.perform(get("/gestor/campanias").session(sesion)).andExpect(status().isOk());
         mvc.perform(post("/gestor/campanias").session(sesion)
                         .param("token", "token-de-prueba")
@@ -316,14 +336,14 @@ class GreenbyteApplicationTests {
         gestor.setAttribute("accesoCuenta", 'G');
         gestor.setAttribute("rol", "GESTOR");
 
-        mvc.perform(get("/administrador").session(admin).param("editar", usuario.getId().toString()))
+        mvc.perform(get("/administrador/usuarios").session(admin).param("editar", usuario.getId().toString()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Guardar cambios")));
         mvc.perform(post("/administrador/usuarios/{id}", usuario.getId()).session(admin)
                         .param("nombre", "Nombre actualizado").param("telefono", "999999991")
                         .param("acceso", "U").param("token", "token-admin"))
-                .andExpect(redirectedUrl("/administrador"));
-        mvc.perform(get("/administrador").session(admin))
+                .andExpect(redirectedUrl("/administrador/usuarios"));
+        mvc.perform(get("/administrador/usuarios").session(admin))
                 .andExpect(content().string(containsString("Nombre actualizado")))
                 .andExpect(content().string(containsString("999999991")));
         mvc.perform(get("/gestor").session(gestor)).andExpect(redirectedUrl("/"));
@@ -352,7 +372,7 @@ class GreenbyteApplicationTests {
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(content().string(containsString("/js/historial-sesion.js")));
         mvc.perform(post("/elegir-rol").session(sesion).param("rol", "ADMIN").param("token", token))
-                .andExpect(redirectedUrl("/administrador"));
+                .andExpect(redirectedUrl("/"));
         mvc.perform(get("/productos").session(sesion))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
@@ -361,7 +381,12 @@ class GreenbyteApplicationTests {
                 .andExpect(redirectedUrl("/"));
         org.junit.jupiter.api.Assertions.assertTrue(sesion.isInvalid());
         mvc.perform(get("/manual-byte")).andExpect(redirectedUrl("/"));
-        mvc.perform(get("/administrador/ventas")).andExpect(status().isForbidden());
+        mvc.perform(get("/gestor"))
+                .andExpect(redirectedUrl("/"))
+                .andExpect(header().string("Cache-Control", "no-store"));
+        mvc.perform(get("/administrador")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/administrador/usuarios")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/administrador/ventas")).andExpect(redirectedUrl("/"));
         mvc.perform(get("/productos"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
@@ -396,7 +421,20 @@ class GreenbyteApplicationTests {
                 .andExpect(redirectedUrl("/elegir-rol"))
                 .andReturn().getRequest().getSession(false);
         String token = (String) cliente.getAttribute("tokenCambioRol");
-        mvc.perform(post("/elegir-rol").session(cliente).param("rol", "CLIENTE").param("token", token))
+        mvc.perform(post("/elegir-rol").session(cliente).param("rol", "GESTOR").param("token", token))
+                .andExpect(redirectedUrl("/"));
+        mvc.perform(get("/productos").session(cliente))
+                .andExpect(content().string(containsString("data-selector=\"/elegir-rol?compra=true\"")));
+        mvc.perform(get("/elegir-rol").session(cliente).param("compra", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Solo puedes finalizar la compra con el rol Cliente")))
+                .andExpect(content().string(matchesPattern("(?s).*value=\"GESTOR\"[^>]*disabled[^>]*>.*")))
+                .andExpect(content().string(not(matchesPattern("(?s).*value=\"CLIENTE\"[^>]*disabled[^>]*>.*"))));
+        mvc.perform(post("/elegir-rol").session(cliente).param("rol", "GESTOR").param("token", token)
+                        .param("compra", "true"))
+                .andExpect(redirectedUrl("/elegir-rol?compra=true"));
+        mvc.perform(post("/elegir-rol").session(cliente).param("rol", "CLIENTE").param("token", token)
+                        .param("compra", "true"))
                 .andExpect(redirectedUrl("/"));
         mvc.perform(get("/productos").session(cliente))
                 .andExpect(content().string(containsString("data-compras=\"/compras\"")))
@@ -409,6 +447,10 @@ class GreenbyteApplicationTests {
 
         mvc.perform(post("/compras").contentType(MediaType.APPLICATION_JSON).content(compra))
                 .andExpect(status().isForbidden());
+        mvc.perform(post("/compras").session(cliente).header("X-Token-Sesion", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(compra.replace("\"cantidad\":2", "\"cantidad\":0")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("La cantidad debe ser mayor que cero"));
         for (int intento = 0; intento < 2; intento++) {
             mvc.perform(post("/compras").session(cliente).header("X-Token-Sesion", token)
                             .contentType(MediaType.APPLICATION_JSON).content(compra))
@@ -433,6 +475,38 @@ class GreenbyteApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Cliente de ventas")))
                 .andExpect(content().string(containsString("Planta de prueba")));
+    }
+
+    @Test
+    void registroModalValidaLaConfirmacionEnElServidor() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        String registro = """
+                {"nombre":"Registro de prueba","telefono":"999999997","correo":"validacion-modal@example.com",
+                 "clave":"prueba123","repetirClave":"otra1234"}
+                """;
+        mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON).content(registro))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Las contraseñas no coinciden."));
+        assertTrue(usuarios.findByCorreo("validacion-modal@example.com").isEmpty());
+        mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON)
+                        .content(registro.replace("otra1234", "prueba123")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void contactoValidaAntesDePrepararElBorrador() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        mvc.perform(post("/contactanos").param("nombres", "Ana").param("apellidos", "Pérez")
+                        .param("correo", "incorrecto").param("asunto", "Consulta")
+                        .param("mensaje", "Necesito información.").param("acepto", "false"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Escribe un correo válido")))
+                .andExpect(content().string(not(containsString("Abrir borrador en mi correo"))));
+        mvc.perform(post("/contactanos").param("nombres", "Ana").param("apellidos", "Pérez")
+                        .param("correo", "ana@example.com").param("asunto", "Consulta")
+                        .param("mensaje", "Necesito información.").param("acepto", "false"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("mailto:ventas@greenbyte.pe?subject=Consulta")));
     }
 
     private MockHttpSession iniciarSesion(MockMvc mvc, char acceso) throws Exception {

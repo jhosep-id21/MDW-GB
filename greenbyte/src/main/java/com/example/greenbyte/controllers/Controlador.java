@@ -14,9 +14,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,11 +36,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
 
 @Controller
@@ -117,6 +126,15 @@ public class Controlador {
     }
 
     @GetMapping("/administrador")
+    public String redirigirPanelAnterior(@RequestParam(required = false) Long editar,
+                                          RedirectAttributes redireccion) {
+        if (editar != null) {
+            redireccion.addAttribute("editar", editar);
+        }
+        return "redirect:/administrador/usuarios";
+    }
+
+    @GetMapping("/administrador/usuarios")
     public String mostrarAdministrador(@RequestParam(required = false) Long editar, Model model) {
         model.addAttribute("usuarios", userRepository.findAll());
         if (editar != null) {
@@ -125,46 +143,51 @@ public class Controlador {
         return "administrador";
     }
 
+    public record EdicionUsuario(
+            @NotBlank(message = "Escribe el nombre") @Size(max = 255) String nombre,
+            @NotBlank(message = "Escribe el teléfono") @Size(max = 255) String telefono,
+            @NotBlank(message = "Selecciona el rol")
+            @Pattern(regexp = "[UGA]", message = "Selecciona un rol válido") String acceso) {}
+
     @PostMapping("/administrador/usuarios/{id}")
-    public String actualizarUsuario(@PathVariable Long id, @RequestParam String nombre,
-            @RequestParam String telefono, @RequestParam String acceso, @RequestParam String token,
+    public String actualizarUsuario(@PathVariable Long id, @Valid @ModelAttribute EdicionUsuario formulario,
+            BindingResult errores, @RequestParam String token,
             HttpSession session, RedirectAttributes redireccion) {
         if (!token.equals(session.getAttribute("tokenCambioRol"))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Formulario inválido");
         }
         User usuario = buscarUsuario(id);
-        String nombreLimpio = nombre.strip();
-        String telefonoLimpio = telefono.strip();
-        if (nombreLimpio.isEmpty() || telefonoLimpio.isEmpty()
-                || nombreLimpio.length() > 255 || telefonoLimpio.length() > 255
-                || !List.of("U", "G", "A").contains(acceso)) {
-            redireccion.addFlashAttribute("error", "Revisa el nombre, el teléfono y el rol.");
+        if (errores.hasErrors()) {
+            redireccion.addFlashAttribute("error", errores.getAllErrors().getFirst().getDefaultMessage());
             redireccion.addAttribute("editar", id);
-            return "redirect:/administrador";
+            return "redirect:/administrador/usuarios";
         }
+        String nombreLimpio = formulario.nombre().strip();
+        String telefonoLimpio = formulario.telefono().strip();
+        String acceso = formulario.acceso();
         boolean cuentaPropia = usuario.getCorreo().equals(session.getAttribute("usuario"));
         if (cuentaPropia && !"A".equals(acceso)) {
             redireccion.addFlashAttribute("error", "Tu cuenta debe conservar el rol de administrador.");
             redireccion.addAttribute("editar", id);
-            return "redirect:/administrador";
+            return "redirect:/administrador/usuarios";
         }
 
         try {
             int actualizados = userRepository.actualizarDatos(id, nombreLimpio, telefonoLimpio, acceso.charAt(0));
             if (actualizados == 0) {
                 redireccion.addFlashAttribute("error", "El usuario ya no está disponible.");
-                return "redirect:/administrador";
+                return "redirect:/administrador/usuarios";
             }
         } catch (DataIntegrityViolationException e) {
             redireccion.addFlashAttribute("error", "La base de datos rechazó los cambios del usuario.");
             redireccion.addAttribute("editar", id);
-            return "redirect:/administrador";
+            return "redirect:/administrador/usuarios";
         }
         if (cuentaPropia) {
             session.setAttribute("nombre", nombreLimpio);
         }
         redireccion.addFlashAttribute("success", "Usuario actualizado correctamente.");
-        return "redirect:/administrador";
+        return "redirect:/administrador/usuarios";
     }
 
     private User buscarUsuario(Long id) {
@@ -182,13 +205,40 @@ public class Controlador {
     }
 
     @GetMapping("/contactanos")
-    public String mostrarContactanos() {
+    public String mostrarContactanos(Model model) {
+        model.addAttribute("contacto", new Contacto(null, null, null, null, null, null, false));
+        return "contactanos";
+    }
+
+    public record Contacto(
+            @NotBlank(message = "Escribe tus nombres") @Size(max = 100) String nombres,
+            @NotBlank(message = "Escribe tus apellidos") @Size(max = 100) String apellidos,
+            @NotBlank(message = "Escribe tu correo") @Email(message = "Escribe un correo válido")
+            @Size(max = 255) String correo,
+            @Size(max = 50) String telefono,
+            @NotBlank(message = "Selecciona un asunto") @Size(max = 100) String asunto,
+            @NotBlank(message = "Escribe tu mensaje") @Size(max = 1500) String mensaje,
+            boolean acepto) {}
+
+    @PostMapping("/contactanos")
+    public String prepararContacto(@Valid @ModelAttribute("contacto") Contacto contacto,
+                                   BindingResult errores, Model model) {
+        if (errores.hasErrors()) {
+            return "contactanos";
+        }
+        String cuerpo = contacto.mensaje().strip() + "\n\nNombre: " + contacto.nombres().strip()
+                + " " + contacto.apellidos().strip() + "\nCorreo: " + contacto.correo().strip()
+                + "\nTeléfono: " + Objects.toString(contacto.telefono(), "").strip()
+                + "\nAcepto que me contacten por correo: " + (contacto.acepto() ? "Sí" : "No");
+        String asunto = URLEncoder.encode(contacto.asunto(), StandardCharsets.UTF_8).replace("+", "%20");
+        String cuerpoCodificado = URLEncoder.encode(cuerpo, StandardCharsets.UTF_8).replace("+", "%20");
+        model.addAttribute("borradorCorreo", "mailto:ventas@greenbyte.pe?subject=" + asunto + "&body=" + cuerpoCodificado);
         return "contactanos";
     }
 
     @GetMapping("/manual-byte")
     public String manualByte(HttpSession session, Model model,
-                             RedirectAttributes redireccion) {
+            RedirectAttributes redireccion) {
         if (!Boolean.TRUE.equals(session.getAttribute("logueado"))) {
             redireccion.addFlashAttribute("error", "Inicia sesión para acceder a Manual Byte.");
             return "redirect:/";
@@ -225,6 +275,11 @@ public class Controlador {
             return "registro";
         }
 
+        if (usuario.getClave().getBytes(StandardCharsets.UTF_8).length > 72) {
+            result.rejectValue("clave", "usuario.clave.larga", "La contraseña supera el tamaño permitido.");
+            return "registro";
+        }
+
         // 2. Normalizamos el correo antes de comprobar su unicidad.
         usuario.setCorreo(usuario.getCorreo().trim().toLowerCase());
         if (userRepository.findByCorreo(usuario.getCorreo()).isPresent()) {
@@ -242,49 +297,72 @@ public class Controlador {
         return "redirect:/";
     }
 
+    public record RegistroModal(
+            @NotBlank(message = "Escribe tu nombre") @Size(max = 255) String nombre,
+            @NotBlank(message = "Escribe tu correo") @Email(message = "Escribe un correo válido")
+            @Size(max = 255) String correo,
+            @NotBlank(message = "Escribe tu teléfono") @Size(max = 255) String telefono,
+            @NotBlank(message = "Escribe tu contraseña")
+            @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres") String clave,
+            @NotBlank(message = "Repite tu contraseña") String repetirClave) {
+        @AssertTrue(message = "Las contraseñas no coinciden.")
+        public boolean isConfirmacionValida() {
+            return clave == null || repetirClave == null || Objects.equals(clave, repetirClave);
+        }
+    }
+
     @PostMapping("/crear")
     @ResponseBody
-    public String registrarUsuarioDesdeModal(@Valid @RequestBody User user) {
-        // Este endpoint es de registro público: nunca permite crear administradores.
-        user.setId(null);
-        user.setAcceso('U');
-        if (user.getCorreo() != null
-                && userRepository.findByCorreo(user.getCorreo().trim().toLowerCase()).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
+    public ResponseEntity<Map<String, String>> registrarUsuarioDesdeModal(
+            @Valid @RequestBody RegistroModal formulario, BindingResult errores) {
+        if (errores.hasErrors()) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", errores.getAllErrors().getFirst().getDefaultMessage()));
         }
-        if (user.getCorreo() != null) {
-            user.setCorreo(user.getCorreo().trim().toLowerCase());
+        if (formulario.clave().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", "La contraseña supera el tamaño permitido."));
         }
-        if (user.getClave() == null || user.getClave().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
+
+        String correo = formulario.correo().strip().toLowerCase(java.util.Locale.ROOT);
+        if (userRepository.findByCorreo(correo).isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", "Este correo ya está registrado."));
         }
-        user.setClave(passwordEncoder.encode(user.getClave()));
-        userRepository.save(user);
-        return "Guardado correctamente";
+        User usuario = new User();
+        usuario.setNombre(formulario.nombre().strip());
+        usuario.setCorreo(correo);
+        usuario.setTelefono(formulario.telefono().strip());
+        usuario.setClave(passwordEncoder.encode(formulario.clave()));
+        try {
+            userRepository.save(usuario);
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", "No se pudo registrar ese correo."));
+        }
+        return ResponseEntity.ok(Map.of("mensaje", "Cuenta creada. Ya puedes iniciar sesión."));
     }
 
     // ================= Login (sesión) =================
 
+    public record Credenciales(@NotBlank String correo, @NotBlank String clave) {}
+
     @PostMapping("/iniciar-sesion")
     public String iniciarSesion(HttpServletRequest request,
-            @RequestParam(required = false) String correo,
-            @RequestParam(required = false) String clave,
+            @Valid @ModelAttribute Credenciales credenciales, BindingResult errores,
             HttpSession session,
             RedirectAttributes redireccion) {
-        if (correo == null || correo.isBlank() || clave == null || clave.isBlank()) {
+        if (errores.hasErrors()) {
             redireccion.addFlashAttribute("error", "Ingresa correo y contraseña");
             return "redirect:/";
         }
 
-        String correoLimpio = correo.trim().toLowerCase();
+        String correoLimpio = credenciales.correo().trim().toLowerCase();
+        String clave = credenciales.clave();
         Optional<User> usuarioOpt = userRepository.findByCorreo(correoLimpio);
 
         if (usuarioOpt.isPresent()) {
             User u = usuarioOpt.get();
             boolean claveValida = u.getClave() != null
                     && (u.getClave().startsWith("$2a$")
-                        ? passwordEncoder.matches(clave, u.getClave())
-                        : u.getClave().equals(clave));
+                            ? passwordEncoder.matches(clave, u.getClave())
+                            : u.getClave().equals(clave));
 
             if (claveValida) {
                 request.changeSessionId();
@@ -323,26 +401,27 @@ public class Controlador {
     }
 
     @GetMapping("/elegir-rol")
-    public String elegirRol(HttpSession session) {
+    public String elegirRol(@RequestParam(defaultValue = "false") boolean compra, HttpSession session, Model model) {
         if (!(session.getAttribute("rolesPermitidos") instanceof List<?> roles) || roles.size() < 2) {
             return "redirect:/";
         }
+        model.addAttribute("compra", compra);
         return "elegir-rol";
     }
 
     @PostMapping("/elegir-rol")
-    public String cambiarRol(@RequestParam String rol, @RequestParam String token, HttpSession session) {
+    public String cambiarRol(@RequestParam String rol, @RequestParam String token,
+            @RequestParam(defaultValue = "false") boolean compra, HttpSession session) {
         if (!token.equals(session.getAttribute("tokenCambioRol"))
                 || !(session.getAttribute("rolesPermitidos") instanceof List<?> roles)
                 || roles.size() < 2 || !roles.contains(rol)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El rol solicitado no está disponible");
         }
+        if (compra && !"CLIENTE".equals(rol)) {
+            return "redirect:/elegir-rol?compra=true";
+        }
         session.setAttribute("rol", rol);
-        return switch (rol) {
-            case "ADMIN" -> "redirect:/administrador";
-            case "GESTOR" -> "redirect:/gestor";
-            default -> "redirect:/";
-        };
+        return "redirect:/";
     }
 
     @GetMapping("/cerrar-sesion")
@@ -367,17 +446,20 @@ public class Controlador {
         return "categorias";
     }
 
+    public record NombreCategoria(
+            @NotBlank(message = "Escribe el nombre de la categoría")
+            @Size(max = 50, message = "El nombre puede tener hasta 50 caracteres") String nombre) {}
+
     @PostMapping("/gestor/categorias")
     public String guardarCategoria(@RequestParam(required = false) Long id,
-            @RequestParam String nombre, @RequestParam String token,
+            @Valid @ModelAttribute NombreCategoria formulario, BindingResult errores, @RequestParam String token,
             HttpSession session, RedirectAttributes redireccion) {
         verificarTokenCategoria(token, session);
         Categoria categoria = id == null ? new Categoria() : buscarCategoria(id);
-        String nombreLimpio = nombre.strip();
-
-        if (nombreLimpio.isEmpty() || nombreLimpio.length() > 50) {
-            redireccion.addFlashAttribute("error", "El nombre debe tener entre 1 y 50 caracteres.");
+        if (errores.hasErrors()) {
+            redireccion.addFlashAttribute("error", errores.getAllErrors().getFirst().getDefaultMessage());
         } else {
+            String nombreLimpio = formulario.nombre().strip();
             boolean duplicada = id == null ? categoriaRepository.existsByNombreIgnoreCase(nombreLimpio)
                     : categoriaRepository.existsByNombreIgnoreCaseAndIdNot(nombreLimpio, id);
             if (duplicada) {
@@ -386,7 +468,8 @@ public class Controlador {
                 categoria.setNombre(nombreLimpio);
                 categoriaRepository.save(categoria);
                 redireccion.addFlashAttribute("success", id == null
-                        ? "Categoría creada correctamente." : "Categoría actualizada correctamente.");
+                        ? "Categoría creada correctamente."
+                        : "Categoría actualizada correctamente.");
                 return "redirect:/gestor/categorias";
             }
         }
@@ -529,6 +612,7 @@ public class Controlador {
             return "gestor";
         }
     }
+
     private void validarFormularioProducto(Producto producto, Long categoriaId, BindingResult result) {
         if (categoriaId == null) {
             result.rejectValue("categoria", "error.categoria", "Debe seleccionar una categoría");

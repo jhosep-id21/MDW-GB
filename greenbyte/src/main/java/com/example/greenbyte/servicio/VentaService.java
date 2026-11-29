@@ -7,6 +7,9 @@ import com.example.greenbyte.models.Venta;
 import com.example.greenbyte.repositorio.ProductoRepository;
 import com.example.greenbyte.repositorio.UserRepository;
 import com.example.greenbyte.repositorio.VentaRepository;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +24,12 @@ import java.util.TreeMap;
 
 @Service
 public class VentaService {
-    public record Articulo(Long id, Integer cantidad) {}
+    public record Articulo(
+            @NotNull(message = "Falta el identificador del producto")
+            @Positive(message = "El producto debe tener un identificador válido") Long id,
+            @NotNull(message = "Indica la cantidad")
+            @Positive(message = "La cantidad debe ser mayor que cero")
+            @Max(value = 1000, message = "La cantidad no puede superar 1000 unidades") Integer cantidad) {}
 
     private final VentaRepository ventas;
     private final ProductoRepository productos;
@@ -35,15 +43,8 @@ public class VentaService {
 
     @Transactional
     public Venta confirmar(String correo, String codigo, List<Articulo> articulos) {
-        if (articulos == null || articulos.isEmpty() || articulos.size() > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Revisa los productos del carrito.");
-        }
         Map<Long, Integer> cantidades = new TreeMap<>();
         for (Articulo articulo : articulos) {
-            if (articulo == null || articulo.id() == null || articulo.id() < 1
-                    || articulo.cantidad() == null || articulo.cantidad() < 1 || articulo.cantidad() > 1000) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Revisa las cantidades del carrito.");
-            }
             cantidades.merge(articulo.id(), articulo.cantidad(), Integer::sum);
         }
 

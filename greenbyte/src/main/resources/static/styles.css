@@ -538,3 +538,30 @@
   cursor: pointer;
   font-weight: 600;
 }
+
+/* Selector de roles */
+.opcion-rol {
+  color: var(--gb-forest);
+  border: 1px solid transparent;
+}
+
+.opcion-rol-icono {
+  display: grid;
+  place-items: center;
+  width: clamp(6rem, 16vw, 10rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--gb-forest);
+  border-radius: 50%;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+.opcion-rol-destacada .opcion-rol-icono,
+.opcion-rol:hover:not(:disabled) .opcion-rol-icono,
+.opcion-rol:focus-visible .opcion-rol-icono {
+  background-color: var(--gb-mint);
+}
+
+.opcion-rol:focus-visible {
+  outline: 2px solid var(--gb-forest);
+  outline-offset: 2px;
+}

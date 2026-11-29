@@ -36,32 +36,16 @@ async function crearCuenta(evento) {
     const clave = document.getElementById('registro-clave')?.value;
     const repetirClave = document.getElementById('registro-clave-repetida')?.value;
 
-    if (!nombre || !correo || !telefono || !clave || !repetirClave) {
-        mostrarMensaje('registro-error', 'Completa todos los campos obligatorios.');
-        return false;
-    }
-    if (clave.length < 8) {
-        mostrarMensaje('registro-error', 'La contraseña debe tener al menos 8 caracteres.');
-        return false;
-    }
-    if (clave !== repetirClave) {
-        mostrarMensaje('registro-error', 'Las contraseñas no coinciden.');
-        return false;
-    }
-
     try {
         const respuesta = await fetch(evento.currentTarget.dataset.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ nombre, correo, telefono, acceso: 'U', clave })
+            body: JSON.stringify({ nombre, correo, telefono, clave, repetirClave })
         });
 
         if (!respuesta.ok) {
-            const mensaje = await respuesta.text();
-            mostrarMensaje('registro-error',
-                mensaje.includes('registrado')
-                    ? 'Este correo ya está registrado.'
-                    : 'No se pudo crear la cuenta. Inténtalo nuevamente.');
+            const error = await respuesta.json().catch(() => ({}));
+            mostrarMensaje('registro-error', error.mensaje || 'No se pudo crear la cuenta. Inténtalo nuevamente.');
             return false;
         }
 

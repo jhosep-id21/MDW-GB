@@ -97,7 +97,7 @@
                                         class="btn btn-warning btn-sm me-1" title="Editar producto">
                                         <i class="bi bi-pencil"></i> Editar
                                     </a>
-                                    <form th:action="@{/gestor/productos/eliminar/{id}(id=${p.id})}"
+                                    <form novalidate th:action="@{/gestor/productos/eliminar/{id}(id=${p.id})}"
                                         method="post" class="d-inline"
                                         onsubmit="return confirm('¿Seguro que deseas eliminar este producto de la base de datos?');">
                                         <button type="submit" class="btn btn-danger btn-sm" title="Eliminar producto">
@@ -116,7 +116,7 @@
         <div class="modal fade" id="modal-crear-producto" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content bg-dark text-white border-secondary">
-                    <form th:action="@{/gestor/productos/guardar}" method="post" th:object="${nuevoProducto}">
+                    <form novalidate th:action="@{/gestor/productos/guardar}" method="post" th:object="${nuevoProducto}">
                         <div class="modal-header border-secondary">
                             <h5 class="modal-title"><i class="bi bi-plus-circle text-success me-2"></i>Registrar Nuevo
                                 Producto</h5>
@@ -150,7 +150,7 @@
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label small fw-bold">Precio (S/.) <span
                                             class="text-danger">*</span></label>
-                                    <input type="number" step="0.01" th:field="*{precio}" class="form-control"
+                                    <input type="text" inputmode="decimal" th:field="*{precio}" class="form-control"
                                         th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid' : ''"
                                         placeholder="45.00">
                                     <div th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"
@@ -198,7 +198,7 @@
         <div class="modal fade" id="modal-editar-producto" th:attr="data-panel-url=@{/gestor}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content bg-verde-oscuro text-white border-secondary">
-                    <form th:action="@{'/gestor/productos/editar/' + ${productoId != null ? productoId : 0}}"
+                    <form novalidate th:action="@{'/gestor/productos/editar/' + ${productoId != null ? productoId : 0}}"
                         method="post" th:object="${productoAEditar}">
                         <div class="modal-header border-secondary">
                             <h5 class="modal-title"><i class="bi bi-pencil-square text-warning me-2"></i>Editar Producto
@@ -232,7 +232,7 @@
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label small fw-bold">Precio (S/.) <span
                                             class="text-danger">*</span></label>
-                                    <input type="number" step="0.01" th:field="*{precio}" class="form-control"
+                                    <input type="text" inputmode="decimal" th:field="*{precio}" class="form-control"
                                         th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid' : ''">
                                     <div th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"
                                         class="invalid-feedback"></div>

@@ -8,7 +8,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
@@ -29,10 +28,12 @@ public class User {
 
     @NotBlank(message = "El nombre no puede estar vacío")
     @Column(nullable = false)
+    @Size(max = 255, message = "El nombre puede tener hasta 255 caracteres")
     private String nombre;
 
     @NotBlank(message = "El teléfono no puede estar vacío")
     @Column(nullable = false)
+    @Size(max = 255, message = "El teléfono puede tener hasta 255 caracteres")
     private String telefono;
 
     @NotNull(message = "El nivel de acceso no puede estar vacío")
@@ -42,9 +43,10 @@ public class User {
     @Email(message = "El correo debe ser válido")
     @NotBlank(message = "El correo no puede estar vacío")
     @Column(unique = true, nullable = false)
+    @Size(max = 255, message = "El correo puede tener hasta 255 caracteres")
     private String correo;
 
-    @NotEmpty(message = "La clave no puede estar vacía")
+    @NotBlank(message = "La clave no puede estar vacía")
     @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)

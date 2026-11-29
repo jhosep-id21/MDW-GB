@@ -3,11 +3,19 @@ package com.example.greenbyte.controllers;
 import com.example.greenbyte.models.Venta;
 import com.example.greenbyte.repositorio.VentaRepository;
 import com.example.greenbyte.servicio.VentaService;
+import com.example.greenbyte.servicio.VentaService.Articulo;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -18,7 +26,17 @@ import java.util.UUID;
 
 @Controller
 public class VentaController {
-    public record SolicitudCompra(UUID codigo, List<VentaService.Articulo> articulos) {}
+    @Getter
+    @Setter
+    public static class SolicitudCompra {
+        @NotNull(message = "No se pudo identificar la compra")
+        private UUID codigo;
+
+        @NotEmpty(message = "Agrega productos al carrito")
+        @Size(max = 100, message = "El carrito puede contener hasta 100 artículos")
+        private List<@NotNull(message = "Revisa los productos del carrito") @Valid Articulo> articulos;
+    }
+
     public record CompraConfirmada(Long id, BigDecimal total) {}
 
     private final VentaService servicio;
@@ -31,8 +49,7 @@ public class VentaController {
 
     @PostMapping("/compras")
     @ResponseBody
-    public ResponseEntity<?> confirmar(@RequestBody SolicitudCompra compra,
-                                       @RequestHeader(value = "X-Token-Sesion", required = false) String token,
+    public ResponseEntity<?> confirmar(@Valid @RequestBody SolicitudCompra compra, BindingResult errores, @RequestHeader(value = "X-Token-Sesion", required = false) String token,
                                        HttpSession session) {
         if (!"CLIENTE".equals(session.getAttribute("rol"))
                 || !(session.getAttribute("usuario") instanceof String correo)
@@ -40,12 +57,13 @@ public class VentaController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "Inicia sesión con el rol Cliente para confirmar la compra."));
         }
-        if (compra.codigo() == null) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", "No se pudo identificar la compra."));
+        if (errores.hasErrors()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("mensaje", errores.getAllErrors().getFirst().getDefaultMessage()));
         }
 
         try {
-            Venta venta = servicio.confirmar(correo, compra.codigo().toString(), compra.articulos());
+            Venta venta = servicio.confirmar(correo, compra.getCodigo().toString(), compra.getArticulos());
             return ResponseEntity.ok(new CompraConfirmada(venta.getId(), venta.getTotal()));
         } catch (ResponseStatusException e) {
             return ResponseEntity.status(e.getStatusCode()).body(Map.of("mensaje", e.getReason()));

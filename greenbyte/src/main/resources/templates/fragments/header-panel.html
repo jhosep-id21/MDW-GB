@@ -27,7 +27,7 @@
                         th:attr="aria-current=${seccion == 'fichas'} ? 'page' : null">Fichas técnicas</a></li>
                 </th:block>
                 <li class="nav-item" th:if="${session.rol == 'ADMIN'}">
-                    <a class="nav-link" th:href="@{/administrador}" th:classappend="${seccion == 'usuarios'} ? 'active'"
+                    <a class="nav-link" th:href="@{/administrador/usuarios}" th:classappend="${seccion == 'usuarios'} ? 'active'"
                        th:attr="aria-current=${seccion == 'usuarios'} ? 'page' : null">Usuarios</a>
                 </li>
                 <li class="nav-item" th:if="${session.rol == 'ADMIN'}">

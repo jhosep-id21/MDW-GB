@@ -24,7 +24,7 @@
                 <section class="bg-white border rounded-3 p-4" aria-labelledby="titulo-formulario">
                     <h2 id="titulo-formulario" class="h4 titulo-editorial mb-3"
                         th:text="${campaniaId == null ? 'Nueva campaña' : 'Editar campaña'}"></h2>
-                    <form method="post" th:object="${campania}"
+                    <form novalidate method="post" th:object="${campania}"
                           th:action="${campaniaId == null} ? @{/gestor/campanias} : @{/gestor/campanias/{id}(id=${campaniaId})}">
                         <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
 
@@ -33,23 +33,23 @@
                         </div>
                         <div class="mb-3">
                             <label for="titulo" class="form-label">Título</label>
-                            <input class="form-control" type="text" th:field="*{titulo}" required maxlength="80">
+                            <input class="form-control" type="text" th:field="*{titulo}">
                             <div class="invalid-feedback d-block" th:errors="*{titulo}"></div>
                         </div>
                         <div class="mb-3">
                             <label for="mensaje" class="form-label">Mensaje</label>
-                            <textarea class="form-control" th:field="*{mensaje}" rows="3" required maxlength="240"></textarea>
+                            <textarea class="form-control" th:field="*{mensaje}" rows="3"></textarea>
                             <div class="invalid-feedback d-block" th:errors="*{mensaje}"></div>
                         </div>
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label for="inicio" class="form-label">Inicio</label>
-                                <input class="form-control" type="date" th:field="*{inicio}" required>
+                                <input class="form-control" type="date" th:field="*{inicio}">
                                 <div class="invalid-feedback d-block" th:errors="*{inicio}"></div>
                             </div>
                             <div class="col-sm-6">
                                 <label for="fin" class="form-label">Fin</label>
-                                <input class="form-control" type="date" th:field="*{fin}" required>
+                                <input class="form-control" type="date" th:field="*{fin}">
                                 <div class="invalid-feedback d-block" th:errors="*{fin}"></div>
                             </div>
                         </div>

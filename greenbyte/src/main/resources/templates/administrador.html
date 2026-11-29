@@ -23,18 +23,18 @@
         <section th:if="${usuarioEditado != null}" class="bg-white border rounded-3 p-4 mb-4">
             <h2 class="h4 titulo-editorial mb-3">Editar usuario</h2>
             <p th:text="${usuarioEditado.correo}"></p>
-            <form method="post" th:action="@{/administrador/usuarios/{id}(id=${usuarioEditado.id})}">
+            <form novalidate method="post" th:action="@{/administrador/usuarios/{id}(id=${usuarioEditado.id})}">
                 <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
                         <label class="form-label" for="usuario-nombre">Nombre</label>
                         <input class="form-control" id="usuario-nombre" name="nombre"
-                               th:value="${usuarioEditado.nombre}" required maxlength="255">
+                               th:value="${usuarioEditado.nombre}">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="usuario-telefono">Teléfono</label>
                         <input class="form-control" id="usuario-telefono" name="telefono" type="tel"
-                               th:value="${usuarioEditado.telefono}" required maxlength="255">
+                               th:value="${usuarioEditado.telefono}">
                     </div>
                     <div class="col-md-4" th:with="rol=${usuarioEditado.acceso?.toString()}">
                         <label class="form-label" for="usuario-acceso">Rol asignado</label>
@@ -48,7 +48,7 @@
                     </div>
                 </div>
                 <button class="btn btn-success" type="submit">Guardar cambios</button>
-                <a class="btn btn-outline-secondary" th:href="@{/administrador}">Cancelar</a>
+                <a class="btn btn-outline-secondary" th:href="@{/administrador/usuarios}">Cancelar</a>
             </form>
         </section>
         <div class="table-responsive bg-white border rounded-3">
@@ -63,7 +63,7 @@
                         <td th:text="${usuario.telefono}"></td>
                         <td th:text="${usuario.acceso != null and usuario.acceso.toString() == 'A' ? 'Administrador' : (usuario.acceso != null and usuario.acceso.toString() == 'G' ? 'Gestor' : 'Cliente')}"></td>
                         <td><a class="btn btn-sm btn-outline-success"
-                               th:href="@{/administrador(editar=${usuario.id})}">Editar</a></td>
+                               th:href="@{/administrador/usuarios(editar=${usuario.id})}">Editar</a></td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="5">No hay usuarios registrados.</td></tr>
                 </tbody>

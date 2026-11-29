@@ -20,14 +20,14 @@
         <p th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></p>
         <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
 
-        <form method="post" th:action="@{/gestor/categorias}" class="bg-white border rounded-3 p-3 mb-4">
+        <form novalidate method="post" th:action="@{/gestor/categorias}" class="bg-white border rounded-3 p-3 mb-4">
             <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
             <input th:if="${categoriaEditada != null}" type="hidden" name="id" th:value="${categoriaEditada.id}">
             <label for="nombre-categoria" class="form-label fw-semibold"
                    th:text="${categoriaEditada == null ? 'Nueva categoría' : 'Editar categoría'}">Nueva categoría</label>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <input class="form-control w-auto flex-grow-1" id="nombre-categoria" name="nombre"
-                       required maxlength="50" placeholder="Ej. Planta navideña"
+ placeholder="Ej. Planta navideña"
                        th:value="${categoriaEditada?.nombre}">
                 <button class="btn btn-success" type="submit"
                         th:text="${categoriaEditada == null ? 'Agregar categoría' : 'Guardar cambios'}">Agregar categoría</button>
@@ -45,7 +45,7 @@
                     <span th:text="${categoria.nombre}"></span>
                     <div class="d-flex gap-2">
                         <a class="btn btn-sm btn-outline-success" th:href="@{/gestor/categorias(editar=${categoria.id})}">Editar</a>
-                        <form method="post" th:action="@{/gestor/categorias/{id}/eliminar(id=${categoria.id})}"
+                        <form novalidate method="post" th:action="@{/gestor/categorias/{id}/eliminar(id=${categoria.id})}"
                               onsubmit="return confirm('¿Eliminar esta categoría?')">
                             <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>

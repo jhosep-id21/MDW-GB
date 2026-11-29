@@ -21,37 +21,37 @@
         <div class="row g-4">
             <section class="col-lg-6">
                 <h2 class="h4 titulo-editorial" th:text="${fichaId == null ? 'Nueva ficha' : 'Editar ficha'}"></h2>
-                <form class="bg-white border rounded-3 p-3" method="post" th:action="@{/gestor/fichas}" th:object="${ficha}">
+                <form novalidate class="bg-white border rounded-3 p-3" method="post" th:action="@{/gestor/fichas}" th:object="${ficha}">
                     <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
                     <input th:if="${fichaId != null}" type="hidden" name="id" th:value="${fichaId}">
                     <div class="mb-3">
                         <label for="nombre" class="form-label">Nombre de la planta</label>
-                        <input class="form-control" th:field="*{nombre}" required maxlength="80">
+                        <input class="form-control" th:field="*{nombre}">
                         <div class="invalid-feedback d-block" th:errors="*{nombre}"></div>
                     </div>
                     <div class="mb-3">
                         <label for="tipo" class="form-label">Tipo</label>
-                        <input class="form-control" th:field="*{tipo}" required maxlength="50">
+                        <input class="form-control" th:field="*{tipo}">
                         <div class="invalid-feedback d-block" th:errors="*{tipo}"></div>
                     </div>
                     <div class="mb-3">
                         <label for="descripcion" class="form-label">Descripción</label>
-                        <textarea class="form-control" th:field="*{descripcion}" required maxlength="240" rows="2"></textarea>
+                        <textarea class="form-control" th:field="*{descripcion}" rows="2"></textarea>
                         <div class="invalid-feedback d-block" th:errors="*{descripcion}"></div>
                     </div>
                     <div class="mb-3">
                         <label for="luz" class="form-label">Luz</label>
-                        <input class="form-control" th:field="*{luz}" required maxlength="120">
+                        <input class="form-control" th:field="*{luz}">
                         <div class="invalid-feedback d-block" th:errors="*{luz}"></div>
                     </div>
                     <div class="mb-3">
                         <label for="riego" class="form-label">Riego</label>
-                        <input class="form-control" th:field="*{riego}" required maxlength="160">
+                        <input class="form-control" th:field="*{riego}">
                         <div class="invalid-feedback d-block" th:errors="*{riego}"></div>
                     </div>
                     <div class="mb-3">
                         <label for="notas" class="form-label">Notas de cuidado</label>
-                        <textarea class="form-control" th:field="*{notas}" required maxlength="240" rows="2"></textarea>
+                        <textarea class="form-control" th:field="*{notas}" rows="2"></textarea>
                         <div class="invalid-feedback d-block" th:errors="*{notas}"></div>
                     </div>
                     <label class="form-check d-flex align-items-center gap-2 mb-3">

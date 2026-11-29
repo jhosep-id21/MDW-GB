@@ -1,5 +1,5 @@
 <div th:fragment="carrito">
-    <div class="offcanvas offcanvas-end bg-light text-dark" tabindex="-1" id="panel-carrito" th:attr="data-sesion=${session.logueado == true},data-cliente=${session.rol == 'CLIENTE'},data-selector=@{/elegir-rol},data-compras=@{/compras},data-token=${session.tokenCambioRol},data-usuario=${session.usuario}">
+    <div class="offcanvas offcanvas-end bg-light text-dark" tabindex="-1" id="panel-carrito" th:attr="data-sesion=${session.logueado == true},data-cliente=${session.rol == 'CLIENTE'},data-selector=@{/elegir-rol(compra=true)},data-compras=@{/compras},data-token=${session.tokenCambioRol},data-usuario=${session.usuario}">
         <div class="offcanvas-header border-bottom">
             <h5 class="offcanvas-title" id="titulo-panel-carrito">
                 <i class="bi bi-cart3 me-2"></i>Tu Carrito

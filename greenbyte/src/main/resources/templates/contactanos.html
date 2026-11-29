@@ -56,52 +56,57 @@
                     <h4 class="mb-4 fw-bold tema-titulo">
                         <i class="bi bi-send me-2 text-verde"></i>Escríbenos un mensaje
                     </h4>
-                    <form id="form-contacto" onsubmit="return enviarContacto(event)">
+                    <form novalidate id="form-contacto" method="post" th:action="@{/contactanos}" th:object="${contacto}">
                         <div class="row">
                             <div class="mb-3 col-md-6">
                                 <label for="cNombres" class="form-label fw-bold">Nombres</label>
-                                <input type="text" class="form-control form-control-lg" id="cNombres" required>
+                                <input type="text" class="form-control form-control-lg" id="cNombres" th:field="*{nombres}">
                             </div>
                             <div class="mb-3 col-md-6">
                                 <label for="cApellidos" class="form-label fw-bold">Apellidos</label>
-                                <input type="text" class="form-control form-control-lg" id="cApellidos" required>
+                                <input type="text" class="form-control form-control-lg" id="cApellidos" th:field="*{apellidos}">
                             </div>
                         </div>
                         <div class="row">
                             <div class="mb-3 col-md-6">
                                 <label for="cEmail" class="form-label fw-bold">Correo Electrónico</label>
-                                <input type="email" class="form-control form-control-lg" id="cEmail" required>
+                                <input type="email" class="form-control form-control-lg" id="cEmail" th:field="*{correo}">
                             </div>
                             <div class="mb-3 col-md-6">
                                 <label for="cTelefono" class="form-label fw-bold">Teléfono / WhatsApp</label>
-                                <input type="tel" class="form-control form-control-lg" id="cTelefono" placeholder="+51 ...">
+                                <input type="tel" class="form-control form-control-lg" id="cTelefono" th:field="*{telefono}" placeholder="+51 ...">
                             </div>
                         </div>
                         <div class="mb-3">
                             <label for="cAsunto" class="form-label fw-bold">Asunto</label>
-                            <select class="form-select form-select-lg" id="cAsunto">
-                                <option>Consulta de producto</option>
-                                <option>Seguimiento de pedido</option>
-                                <option>Asesoría de riego / cuidado</option>
-                                <option>Ventas por mayor</option>
+                            <select class="form-select form-select-lg" id="cAsunto" th:field="*{asunto}">
+                                <option value="Consulta de producto">Consulta de producto</option>
+                                <option value="Seguimiento de pedido">Seguimiento de pedido</option>
+                                <option value="Asesoría de riego / cuidado">Asesoría de riego / cuidado</option>
+                                <option value="Ventas por mayor">Ventas por mayor</option>
                             </select>
                         </div>
                         <div class="mb-4">
                             <label for="cMensaje" class="form-label fw-bold">Mensaje</label>
-                            <textarea class="form-control form-control-lg" id="cMensaje" rows="4" required></textarea>
+                            <textarea class="form-control form-control-lg" id="cMensaje" th:field="*{mensaje}" rows="4"></textarea>
                         </div>
                         <div class="mb-4 form-check">
-                            <input type="checkbox" class="form-check-input" id="cAcepto">
+                            <input type="checkbox" class="form-check-input" id="cAcepto" th:field="*{acepto}">
                             <label class="form-check-label" for="cAcepto">Acepto ser contactado por email</label>
                         </div>
 
                         <button type="submit" class="btn btn-success w-100 py-3">
-                            Abrir borrador de correo
+                            Preparar borrador de correo
                         </button>
 
                         <p class="small text-body-secondary mt-3 mb-0">
                             Revisa el borrador en tu aplicación de correo antes de enviarlo.
                         </p>
+                        <ul th:if="${#fields.hasAnyErrors()}" class="alert alert-danger mt-3 mb-0" role="alert">
+                            <li th:each="error : ${#fields.errors('*')}" th:text="${error}"></li>
+                        </ul>
+                        <a th:if="${borradorCorreo != null}" th:href="${borradorCorreo}"
+                           class="btn btn-outline-success mt-3">Abrir borrador en mi correo</a>
                     </form>
                 </div>
             </div>
@@ -130,24 +135,6 @@
 
     <footer th:replace="~{fragments/footer :: footer}"></footer>
     <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
-    <script>
-        function enviarContacto(e) {
-            e.preventDefault();
-            const valor = id => document.getElementById(id).value.trim();
-            const asunto = valor('cAsunto');
-            const cuerpo = [
-                valor('cMensaje'),
-                '',
-                'Nombre: ' + valor('cNombres') + ' ' + valor('cApellidos'),
-                'Correo: ' + valor('cEmail'),
-                'Teléfono: ' + valor('cTelefono'),
-                'Acepto que me contacten por correo: ' + (document.getElementById('cAcepto').checked ? 'Sí' : 'No')
-            ].join('\n');
-            window.location.href = 'mailto:ventas@greenbyte.pe?subject=' + encodeURIComponent(asunto)
-                + '&body=' + encodeURIComponent(cuerpo);
-            return false;
-        }
-    </script>
 </body>
 
 </html>

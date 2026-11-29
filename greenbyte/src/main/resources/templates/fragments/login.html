@@ -32,7 +32,7 @@
                     <!-- ACCESO: credenciales enviadas mediante POST y sesión de servidor. -->
                     <div class="tab-pane fade show active" id="panel-acceso" role="tabpanel">
                         <div id="acceso-aviso" class="alert alert-success py-2 small d-none" role="status"></div>
-                        <form th:action="@{/iniciar-sesion}" method="post" id="formulario-acceso">
+                        <form novalidate th:action="@{/iniciar-sesion}" method="post" id="formulario-acceso">
                             <div class="mb-3">
                                 <label class="form-label text-muted small fw-bold text-uppercase"
                                     style="letter-spacing: 0.5px;">Correo electrónico</label>
@@ -63,19 +63,19 @@
 
                     <!-- REGISTRO -->
                     <div class="tab-pane fade" id="panel-registro" role="tabpanel">
-                        <form id="formulario-registro" th:attr="data-url=@{/crear}" onsubmit="return crearCuenta(event)">
+                        <form novalidate id="formulario-registro" th:attr="data-url=@{/crear}" onsubmit="return crearCuenta(event)">
                             <!-- Nombre y Correo (Ya los tenías) -->
                             <div class="mb-3">
                                 <label class="form-label text-muted small fw-bold text-uppercase">Nombre
                                     completo</label>
-                                <input type="text" id="registro-nombre" required
+                                <input type="text" id="registro-nombre"
                                     class="form-control form-control-lg bg-light border-0" placeholder="Ej: Ana Torres"
                                 >
                             </div>
                             <div class="mb-3">
                                 <label class="form-label text-muted small fw-bold text-uppercase">Correo
                                     electrónico</label>
-                                <input type="email" id="registro-correo" required
+                                <input type="email" id="registro-correo"
                                     class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
                                 >
                             </div>
@@ -84,7 +84,7 @@
                             <div class="mb-3">
                                 <label class="form-label text-muted small fw-bold text-uppercase">Teléfono (para
                                     envíos)</label>
-                                <input type="tel" id="registro-telefono" required
+                                <input type="tel" id="registro-telefono"
                                     class="form-control form-control-lg bg-light border-0" placeholder="999 999 999"
                                 >
                             </div>
@@ -93,13 +93,13 @@
                             <div class="row mb-3">
                                 <div class="col-6">
                                     <label class="form-label text-muted small fw-bold text-uppercase">Contraseña</label>
-                                    <input type="password" id="registro-clave" minlength="8" required
+                                    <input type="password" id="registro-clave"
                                         class="form-control form-control-lg bg-light border-0">
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label text-muted small fw-bold text-uppercase">Repetir
                                         contraseña</label>
-                                    <input type="password" id="registro-clave-repetida" minlength="8" required
+                                    <input type="password" id="registro-clave-repetida"
                                         class="form-control form-control-lg bg-light border-0">
                                 </div>
                             </div>
