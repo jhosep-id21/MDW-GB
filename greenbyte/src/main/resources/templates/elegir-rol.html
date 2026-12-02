@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elegir rol | GreenByte</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" th:href="@{/iconos/icono-greenbyte.png}" type="image/png">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <header th:replace="~{fragments/header-panel :: panel('GreenByte', '')}"></header>
+
+    <main class="container py-5 flex-grow-1">
+        <div class="col-xl-10 mx-auto bg-white border rounded-4 p-4 p-md-5">
+            <h1 class="titulo-editorial mb-3" th:text="${compra ? 'Cambiar a Cliente para comprar' : 'Elige cómo entrar'}">Elige cómo entrar</h1>
+            <p th:if="${compra}" class="alert alert-info">Solo puedes finalizar la compra con el rol Cliente. Tu carrito se conserva cuando cambias de rol.</p>
+            <p th:unless="${compra}" class="text-body-secondary">Puedes cambiar de rol desde tu perfil cuando lo necesites.</p>
+            <form novalidate th:action="@{/elegir-rol}" method="post">
+                <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
+                <input th:if="${compra}" type="hidden" name="compra" value="true">
+                <div class="row justify-content-center g-3 g-lg-4 mt-2">
+                    <div th:each="rol : ${session.rolesPermitidos}" class="col-12 col-md-4">
+                        <button type="submit" name="rol" th:value="${rol}"
+                                th:disabled="${compra and rol != 'CLIENTE'}"
+                                class="btn opcion-rol d-flex flex-column align-items-center w-100 h-100 p-3"
+                                th:classappend="${compra ? rol == 'CLIENTE' : rol == session.rol} ? 'opcion-rol-destacada'"
+                                th:attr="aria-current=${rol == session.rol} ? 'true' : null">
+                            <span class="opcion-rol-icono mb-3" aria-hidden="true">
+                                <i class="bi" th:classappend="${rol == 'ADMIN' ? 'bi-shield-lock' : (rol == 'GESTOR' ? 'bi-box-seam' : 'bi-bag')}"></i>
+                            </span>
+                            <span class="h5 fw-bold mb-2"
+                                  th:text="${rol == 'ADMIN' ? 'Administrador' : (rol == 'GESTOR' ? 'Gestor de catálogo' : 'Cliente')}"></span>
+                            <span class="text-body-secondary"
+                                  th:text="${rol == 'ADMIN' ? 'Gestiona usuarios y consulta ventas.' :
+                                    (rol == 'GESTOR' ? 'Gestiona productos, categorías, campañas y fichas técnicas.' :
+                                    'Explora el catálogo, compra y usa Manual Byte.')}"></span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <a th:if="${compra}" th:href="@{/productos}" class="btn btn-link p-0 mt-3">Volver al catálogo</a>
+        </div>
+    </main>
+    <script th:replace="~{fragments/scripts :: bootstrapJs}"></script>
+</body>
+
+</html>

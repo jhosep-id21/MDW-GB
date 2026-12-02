@@ -1,5 +1,5 @@
 <div th:fragment="carrito">
-    <div class="offcanvas offcanvas-end bg-light text-dark" tabindex="-1" id="panel-carrito">
+    <div class="offcanvas offcanvas-end bg-light text-dark" tabindex="-1" id="panel-carrito" th:attr="data-sesion=${session.logueado == true},data-cliente=${session.rol == 'CLIENTE'},data-selector=@{/elegir-rol(compra=true)},data-compras=@{/compras},data-token=${session.tokenCambioRol},data-usuario=${session.usuario}">
         <div class="offcanvas-header border-bottom">
             <h5 class="offcanvas-title" id="titulo-panel-carrito">
                 <i class="bi bi-cart3 me-2"></i>Tu Carrito
@@ -15,13 +15,15 @@
                 </div>
 
             </div>
+            <p id="error-compra" class="alert alert-danger d-none" role="alert"></p>
             <div id="pie-carrito" class="border-top pt-3 d-none">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="fw-bold">Total:</span>
                     <span class="fw-bold fs-4 text-success" id="total-carrito">S/. 0.00</span>
                 </div>
                 <div class="d-grid gap-2">
-                    <button class="btn btn-success btn-lg" onclick="finalizarCompra()">
+                    <button type="button" class="btn btn-success btn-lg" onclick="finalizarCompra(this)"
+                            data-acceso-mensaje="Inicia sesión o crea una cuenta para finalizar tu compra.">
                         <i class="bi bi-bag-check me-2"></i>Finalizar compra
                     </button>
                     <button class="btn btn-outline-secondary btn-sm" onclick="vaciarCarrito()">
@@ -29,7 +31,7 @@
                     </button>
                 </div>
                 <p class="small text-muted mt-3 text-center mb-0">
-                    Los pedidos se confirman por WhatsApp
+                    La confirmación registra la compra.
                 </p>
             </div>
 

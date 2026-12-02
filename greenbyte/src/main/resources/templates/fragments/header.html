@@ -1,47 +1,48 @@
-<header th:fragment="navegador">
-    <nav class="navbar navbar-expand-lg espinitas-style barra-nav py-3">
+<nav th:fragment="navegador" class="navbar navbar-expand-lg barra-nav py-3 position-relative z-3">
+    <script th:if="${session.logueado == true}" th:src="@{/js/historial-sesion.js}" defer></script>
         <div class="container-fluid px-4 px-lg-5">
 
             <!-- BLOQUE IZQUIERDO: Logo y Marca -->
             <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
-                <img th:src="@{/iconos/ico-greenbyte-sinfondo.png}" alt="GreenByte" width="40" height="40" class="me-2">
+                <img th:src="@{/iconos/icono-greenbyte.png}" alt="GreenByte" width="40" height="40" class="me-2">
                 <span class="titulo-marca">Green<span>Byte</span></span>
             </a>
 
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+            <button class="navbar-toggler border-0 shadow-none ms-auto" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
                 aria-label="Abrir menu">
                 <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Carrito -->
+            <button class="btn-carrito-minimalista align-self-center ms-2 ms-lg-4 order-lg-last" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#panel-carrito" aria-controls="panel-carrito" aria-label="Abrir carrito">
+                <i class="bi bi-bag fs-4"></i>
+                <span id="contador-carrito" class="contador-numero">0</span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
 
                 <!-- BLOQUE CENTRAL: Enlaces principales -->
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-lg-center gap-3">
-                    <li class="nav-item"><a class="nav-link" th:href="@{/inicio}">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/}">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/productos}">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/manual-byte}"
+                        th:attr="data-bs-toggle=${session.logueado != true} ? 'modal' : null,
+                                 data-bs-target=${session.logueado != true} ? '#modal-acceso' : null"
+                        data-acceso-mensaje="Crea una cuenta gratis o inicia sesión para usar Manual Byte.">Manual Byte</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/sobre-nosotros}">Sobre nosotros</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/contactanos}">Contáctanos</a></li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">Manual Byte 🌿</a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" th:href="@{/fichas}">Fichas Técnicas por Especie</a></li>
-                            <li><a class="dropdown-item" th:href="@{/calculadora-riego}">Calculadora de Riego</a></li>
-                            <li><a class="dropdown-item" th:href="@{/tips-luz}">Tips según tu Tipo de Luz</a></li>
-                        </ul>
-                    </li>
                 </ul>
 
                 <!-- BLOQUE DERECHO: Acciones -->
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3 gap-lg-4 mb-2 mb-lg-0">
 
-                    <span class="promo-text d-none d-xl-inline">Solo hoy: envíos gratis</span>
-
                     <!-- Buscador -->
-                    <form class="d-flex buscador-minimalista mt-2 mt-lg-0" role="search" onsubmit="return false;">
-                        <input class="form-control" type="search" id="buscador-productos" placeholder="Buscar..."
+                    <form novalidate class="d-flex buscador-minimalista mt-2 mt-lg-0" role="search" method="get" th:action="@{/productos}">
+                        <input class="form-control" type="search" id="buscador-productos" name="q" placeholder="Buscar..."
                             aria-label="Buscar" />
-                        <button class="btn-buscar" type="button" onclick="filtrarProductos()"><i
+                        <button class="btn-buscar" type="submit" aria-label="Buscar productos"><i
                                 class="bi bi-search"></i></button>
                     </form>
 
@@ -59,7 +60,7 @@
                                 <i class="bi bi-person-circle fs-5"></i>
                                 <span class="nombre-usuario"
                                     th:text="${session.nombre != null ? session.nombre : session.usuario}">usuario</span>
-                                <span class="badge rounded-pill"
+                                <span th:if="${session.rol != null}" class="badge rounded-pill"
                                     th:classappend="${session.rol == 'ADMIN'} ? 'bg-danger' : 'bg-success'"
                                     th:text="${session.rol}">ROL</span>
                             </a>
@@ -69,7 +70,13 @@
                                         th:text="${session.usuario}">correo</h6>
                                 </li>
                                 <li th:if="${session.rol == 'ADMIN'}"><a class="dropdown-item"
-                                        th:href="@{/administrador}"><i class="bi bi-shield-lock me-1"></i> Panel</a>
+                                        th:href="@{/administrador/usuarios}"><i class="bi bi-shield-lock me-1"></i> Panel</a>
+                                </li>
+                                <li th:if="${session.rol == 'GESTOR'}">
+                                    <a class="dropdown-item" th:href="@{/gestor}">Panel de catálogo</a>
+                                </li>
+                                <li th:if="${session.rolesPermitidos != null and #lists.size(session.rolesPermitidos) > 1}">
+                                    <a class="dropdown-item" th:href="@{/elegir-rol}">Cambiar rol</a>
                                 </li>
                                 <li>
                                     <hr class="dropdown-divider">
@@ -80,15 +87,8 @@
                         </li>
                     </ul>
 
-                    <!-- Carrito -->
-                    <button class="btn-carrito-minimalista mt-2 mt-lg-0" type="button" data-bs-toggle="offcanvas"
-                        data-bs-target="#panel-carrito" aria-controls="panel-carrito" title="Carrito">
-                        <i class="bi bi-bag fs-4"></i>
-                        <span id="contador-carrito" class="contador-numero">0</span>
-                    </button>
                 </div>
 
             </div>
         </div>
     </nav>
-</header>

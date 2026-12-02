@@ -1,65 +1,63 @@
-const CLAVE_USUARIOS = 'gb_users';
+const modalAcceso = document.getElementById('modal-acceso');
 
-function leerUsuarios() {
-    try {
-        return JSON.parse(localStorage.getItem(CLAVE_USUARIOS)) || {};
-    } catch {
-        return {};
-    }
-}
-function guardarUsuarios(datos) { 
-    localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(datos)); 
-}
+modalAcceso?.addEventListener('show.bs.modal', evento => {
+    const aviso = document.getElementById('motivo-acceso');
+    const mensaje = evento.relatedTarget?.dataset.accesoMensaje || '';
+    aviso.textContent = mensaje;
+    aviso.classList.toggle('d-none', !mensaje);
+});
 
-function irARegistro(e) {
-    if (e) e.preventDefault();
+function irARegistro(evento) {
+    evento?.preventDefault();
     document.getElementById('pestana-registro')?.click();
 }
 
-function mostrarMensaje(id, texto, exito) {
+function mostrarMensaje(id, texto, exito = false) {
     const elemento = document.getElementById(id);
-    if (!elemento) { 
-        if (texto) alert(texto); return; 
+    if (!elemento) {
+        if (texto) window.alert(texto);
+        return;
     }
-    if (!texto) { 
-        elemento.classList.add('d-none'); return; 
-    }
-    elemento.textContent = texto;
-    elemento.classList.remove('d-none', 'alert-danger', 'alert-success');
-    elemento.classList.add(exito ? 'alert-success' : 'alert-danger');
+
+    elemento.textContent = texto || '';
+    elemento.classList.toggle('d-none', !texto);
+    elemento.classList.toggle('alert-success', Boolean(texto) && exito);
+    elemento.classList.toggle('alert-danger', Boolean(texto) && !exito);
 }
 
-function crearCuenta(e) {
-    e.preventDefault();
-    mostrarMensaje('registro-error', ''); mostrarMensaje('registro-aviso', '');
-    const nombre = document.getElementById('registro-nombre')?.value?.trim();
-    const correo = document.getElementById('registro-correo')?.value?.trim().toLowerCase();
-    const clave1 = document.getElementById('registro-clave')?.value;
-    const clave2 = document.getElementById('registro-clave-repetida')?.value;
-    if (!nombre || !correo || !clave1) { 
-        mostrarMensaje('registro-error', 'Completa todos los campos.'); 
-        return false; 
+async function crearCuenta(evento) {
+    evento.preventDefault();
+    mostrarMensaje('registro-error', '');
+    mostrarMensaje('registro-aviso', '');
+
+    const nombre = document.getElementById('registro-nombre')?.value.trim();
+    const correo = document.getElementById('registro-correo')?.value.trim().toLowerCase();
+    const telefono = document.getElementById('registro-telefono')?.value.trim();
+    const clave = document.getElementById('registro-clave')?.value;
+    const repetirClave = document.getElementById('registro-clave-repetida')?.value;
+
+    try {
+        const respuesta = await fetch(evento.currentTarget.dataset.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre, correo, telefono, clave, repetirClave })
+        });
+
+        if (!respuesta.ok) {
+            const error = await respuesta.json().catch(() => ({}));
+            mostrarMensaje('registro-error', error.mensaje || 'No se pudo crear la cuenta. Inténtalo nuevamente.');
+            return false;
+        }
+
+        mostrarMensaje('acceso-aviso', '¡Cuenta creada! Ya puedes iniciar sesión con tus datos.', true);
+        document.getElementById('formulario-registro')?.reset();
+        window.setTimeout(() => {
+            document.getElementById('pestana-acceso')?.click();
+            document.getElementById('correo')?.focus();
+        }, 900);
+    } catch (error) {
+        mostrarMensaje('registro-error', 'No se pudo conectar con el servidor.');
     }
-    if (clave1 !== clave2) { 
-        mostrarMensaje('registro-error', 'Las contraseñas no coinciden.'); 
-        return false; 
-    }
-    if (correo === 'admin@greenbyte.com') { 
-        mostrarMensaje('registro-error', 'Ese correo está reservado para elemento administrador.'); 
-        return false; 
-    }
-    const usuarios = leerUsuarios();
-    if (usuarios[correo]) { 
-        mostrarMensaje('registro-error', 'Ese correo ya está registrado. Inicia sesión.'); 
-        return false; 
-    }
-    usuarios[correo] = { 
-        nombre, clave: clave1 
-    };
-    guardarUsuarios(usuarios);
-    mostrarMensaje('registro-aviso', '¡Cuenta creada! Redirigiendo para iniciar sesión...', true);
-    setTimeout(() => {
-        window.location.href = '/iniciar-sesion?correo=' + encodeURIComponent(correo) + '&clave=' + encodeURIComponent(clave1);
-    }, 800);
+
     return false;
 }

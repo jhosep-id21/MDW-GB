@@ -1,41 +1,58 @@
 package com.example.greenbyte.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Getter
+
+@Getter 
 @Setter
+
+@Table(name = "`user`")
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotEmpty(message = "El nombre no puede estar vacío")
+    @NotBlank(message = "El nombre no puede estar vacío")
+    @Column(nullable = false)
+    @Size(max = 255, message = "El nombre puede tener hasta 255 caracteres")
     private String nombre;
 
-    @NotEmpty(message = "El teléfono no puede estar vacío")
+    @NotBlank(message = "El teléfono no puede estar vacío")
+    @Column(nullable = false)
+    @Size(max = 255, message = "El teléfono puede tener hasta 255 caracteres")
     private String telefono;
 
-    // Nivel de acceso del usuario (A: Admin, U: Usuario)
-    @NotNull (message = "El nivel de acceso no puede estar vacío")
-    @Column
-    private char acceso;
+    @NotNull(message = "El nivel de acceso no puede estar vacío")
+    @Column(nullable = false, length = 1)
+    private Character acceso = 'U';
 
     @Email(message = "El correo debe ser válido")
-    @NotEmpty(message = "El correo no puede estar vacío")
-    @Column(unique = true)
+    @NotBlank(message = "El correo no puede estar vacío")
+    @Column(unique = true, nullable = false)
+    @Size(max = 255, message = "El correo puede tener hasta 255 caracteres")
     private String correo;
 
-    @NotEmpty(message = "La clave no puede estar vacía")
+    @NotBlank(message = "La clave no puede estar vacía")
+    @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String clave;
+
+    public User() {
+        this.acceso = 'U';
+    }
 }
