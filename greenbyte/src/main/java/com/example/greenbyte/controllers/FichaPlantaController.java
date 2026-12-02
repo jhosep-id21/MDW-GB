@@ -22,13 +22,6 @@ public class FichaPlantaController {
         this.fichas = fichas;
     }
 
-    @ModelAttribute
-    public void exigirGestor(HttpSession session) {
-        if (!"GESTOR".equals(session.getAttribute("rol"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
-    }
-
     @InitBinder("ficha")
     public void camposDelFormulario(WebDataBinder binder) {
         binder.setAllowedFields("nombre", "tipo", "descripcion", "luz", "riego", "notas", "activa");

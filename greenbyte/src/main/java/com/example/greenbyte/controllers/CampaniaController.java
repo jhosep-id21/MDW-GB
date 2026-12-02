@@ -33,13 +33,6 @@ public class CampaniaController {
         this.categorias = categorias;
     }
 
-    @ModelAttribute
-    public void exigirGestor(HttpSession session) {
-        if (!"GESTOR".equals(session.getAttribute("rol"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere el rol de gestor");
-        }
-    }
-
     @InitBinder("campania")
     public void camposDelFormulario(WebDataBinder binder) {
         binder.setAllowedFields("titulo", "mensaje", "inicio", "fin", "activa");

@@ -37,9 +37,10 @@ async function crearCuenta(evento) {
     const repetirClave = document.getElementById('registro-clave-repetida')?.value;
 
     try {
-        const respuesta = await fetch(evento.currentTarget.dataset.url, {
+        const formulario = evento.currentTarget;
+        const respuesta = await fetch(formulario.dataset.url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', [formulario.dataset.csrfHeader]: formulario.dataset.csrf },
             body: JSON.stringify({ nombre, correo, telefono, clave, repetirClave })
         });
 

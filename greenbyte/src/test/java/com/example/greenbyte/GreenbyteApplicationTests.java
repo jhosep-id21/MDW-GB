@@ -14,6 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,7 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -68,9 +74,9 @@ class GreenbyteApplicationTests {
 
     @Test
     void rutaDesconocidaOfreceVolverAlInicio() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         String ruta = "/gestor/pagina-inexistente";
-        mvc.perform(get(ruta)).andExpect(status().isNotFound());
+        mvc.perform(get(ruta).session(sesionConRol("GESTOR"))).andExpect(status().isNotFound());
 
         mvc.perform(get("/error").accept(MediaType.TEXT_HTML)
                         .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 404)
@@ -82,9 +88,8 @@ class GreenbyteApplicationTests {
 
     @Test
     void rolSinPermisoObtienePaginaDeAccesoDenegado() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        MockHttpSession cliente = new MockHttpSession();
-        cliente.setAttribute("rol", "CLIENTE");
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        MockHttpSession cliente = sesionConRol("CLIENTE");
         String ruta = "/gestor";
         mvc.perform(get(ruta).session(cliente)).andExpect(status().isForbidden());
 
@@ -103,7 +108,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void paginasRenderizanLosControlesCompartidosDelEncabezado() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
 
         for (String ruta : new String[] {"/", "/productos", "/contactanos", "/sobre-nosotros", "/registro"}) {
             mvc.perform(get(ruta))
@@ -118,10 +123,9 @@ class GreenbyteApplicationTests {
 
     @Test
     void manualByteRenderizaConSesionYRedirigeAVisitantes() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        MockHttpSession sesion = new MockHttpSession();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        MockHttpSession sesion = sesionConRol("CLIENTE");
         sesion.setAttribute("logueado", true);
-        sesion.setAttribute("rol", "CLIENTE");
 
         String enlaceFichasConModal = "(?s).*<a[^>]*href=\"/manual-byte\"[^>]*data-bs-target=\"#modal-acceso\"[^>]*>.*";
         mvc.perform(get("/"))
@@ -146,12 +150,10 @@ class GreenbyteApplicationTests {
 
     @Test
     void gestorPublicaYOcultaUnaFicha() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        MockHttpSession gestor = new MockHttpSession();
-        gestor.setAttribute("rol", "GESTOR");
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        MockHttpSession gestor = sesionConRol("GESTOR");
         gestor.setAttribute("tokenCambioRol", "token-de-prueba");
-        MockHttpSession cliente = new MockHttpSession();
-        cliente.setAttribute("rol", "CLIENTE");
+        MockHttpSession cliente = sesionConRol("CLIENTE");
         cliente.setAttribute("logueado", true);
 
         mvc.perform(get("/gestor/fichas").session(cliente)).andExpect(status().isForbidden());
@@ -178,7 +180,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void administradorPuedeCambiarDeRolYGestionarSoloConElRolActivo() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         MockHttpSession sesion = iniciarSesion(mvc, 'A');
         String token = (String) sesion.getAttribute("tokenCambioRol");
 
@@ -215,7 +217,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void gestorNoPuedeElegirAdministrador() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         MockHttpSession sesion = iniciarSesion(mvc, 'G');
         String token = (String) sesion.getAttribute("tokenCambioRol");
 
@@ -231,9 +233,8 @@ class GreenbyteApplicationTests {
 
     @Test
     void gestorPublicaYDesactivaCampanias() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        MockHttpSession sesion = new MockHttpSession();
-        sesion.setAttribute("rol", "GESTOR");
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        MockHttpSession sesion = sesionConRol("GESTOR");
         sesion.setAttribute("tokenCambioRol", "token-de-prueba");
         LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
         mvc.perform(get("/gestor/categorias")).andExpect(redirectedUrl("/"));
@@ -317,9 +318,8 @@ class GreenbyteApplicationTests {
 
     @Test
     void administradorEditaUsuarioYElCambioDeRolInvalidaSuSesion() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
-        MockHttpSession admin = new MockHttpSession();
-        admin.setAttribute("rol", "ADMIN");
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        MockHttpSession admin = sesionConRol("ADMIN");
         admin.setAttribute("tokenCambioRol", "token-admin");
 
         User usuario = new User();
@@ -331,10 +331,9 @@ class GreenbyteApplicationTests {
         usuarios.save(usuario);
         // Simula una cuenta anterior a la validación de longitud de contraseña.
         jdbc.update("update \"user\" set clave = ? where id = ?", "1234", usuario.getId());
-        MockHttpSession gestor = new MockHttpSession();
+        MockHttpSession gestor = sesionConRol("GESTOR");
         gestor.setAttribute("usuario", usuario.getCorreo());
         gestor.setAttribute("accesoCuenta", 'G');
-        gestor.setAttribute("rol", "GESTOR");
 
         mvc.perform(get("/administrador/usuarios").session(admin).param("editar", usuario.getId().toString()))
                 .andExpect(status().isOk())
@@ -351,7 +350,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void cerrarSesionInvalidaElAccesoYEvitaGuardarPaginasPrivadasEnCache() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         User usuario = new User();
         usuario.setNombre("Administradora de prueba");
         usuario.setAcceso('A');
@@ -377,7 +376,9 @@ class GreenbyteApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(content().string(containsString(usuario.getCorreo())));
-        mvc.perform(get("/cerrar-sesion").session(sesion))
+        mvc.perform(MockMvcRequestBuilders.post("/cerrar-sesion").session(sesion))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/cerrar-sesion").session(sesion))
                 .andExpect(redirectedUrl("/"));
         org.junit.jupiter.api.Assertions.assertTrue(sesion.isInvalid());
         mvc.perform(get("/manual-byte")).andExpect(redirectedUrl("/"));
@@ -396,7 +397,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void confirmaCompraConStockYPrecioDelServidorYEvitaDuplicados() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         User usuario = new User();
         usuario.setNombre("Cliente de ventas");
         usuario.setAcceso('G');
@@ -467,8 +468,7 @@ class GreenbyteApplicationTests {
         assertEquals(1, ventas.count());
 
         Long ventaId = ventas.findAllByOrderByIdDesc().getFirst().getId();
-        MockHttpSession admin = new MockHttpSession();
-        admin.setAttribute("rol", "ADMIN");
+        MockHttpSession admin = sesionConRol("ADMIN");
         mvc.perform(get("/administrador/ventas").session(cliente)).andExpect(status().isForbidden());
         mvc.perform(get("/administrador/ventas").session(admin)).andExpect(status().isOk());
         mvc.perform(get("/administrador/ventas").session(admin).param("id", ventaId.toString()))
@@ -479,7 +479,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void registroModalValidaLaConfirmacionEnElServidor() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         String registro = """
                 {"nombre":"Registro de prueba","telefono":"999999997","correo":"validacion-modal@example.com",
                  "clave":"prueba123","repetirClave":"otra1234"}
@@ -495,7 +495,7 @@ class GreenbyteApplicationTests {
 
     @Test
     void contactoValidaAntesDePrepararElBorrador() throws Exception {
-        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).build();
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         mvc.perform(post("/contactanos").param("nombres", "Ana").param("apellidos", "Pérez")
                         .param("correo", "incorrecto").param("asunto", "Consulta")
                         .param("mensaje", "Necesito información.").param("acepto", "false"))
@@ -507,6 +507,20 @@ class GreenbyteApplicationTests {
                         .param("mensaje", "Necesito información.").param("acepto", "false"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("mailto:ventas@greenbyte.pe?subject=Consulta")));
+    }
+
+    private MockHttpServletRequestBuilder post(String ruta, Object... variables) {
+        return MockMvcRequestBuilders.post(ruta, variables).with(csrf());
+    }
+
+    private MockHttpSession sesionConRol(String rol) {
+        MockHttpSession sesion = new MockHttpSession();
+        sesion.setAttribute("rol", rol);
+        var contextoSeguridad = SecurityContextHolder.createEmptyContext();
+        contextoSeguridad.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "prueba@example.com", null, AuthorityUtils.createAuthorityList("ROLE_" + rol)));
+        sesion.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, contextoSeguridad);
+        return sesion;
     }
 
     private MockHttpSession iniciarSesion(MockMvc mvc, char acceso) throws Exception {

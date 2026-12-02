@@ -54,9 +54,13 @@
                         </li>
                         <li><a class="dropdown-item" th:href="@{/elegir-rol}">Cambiar rol</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" th:href="@{/cerrar-sesion}">
+                        <li>
+                            <form method="post" th:action="@{/cerrar-sesion}">
+                                <button type="submit" class="dropdown-item">
                             <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Cerrar sesión
-                        </a></li>
+                        </button>
+                            </form>
+                        </li>
                     </ul>
                 </li>
             </ul>

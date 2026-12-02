@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -50,10 +51,8 @@ public class VentaController {
     @PostMapping("/compras")
     @ResponseBody
     public ResponseEntity<?> confirmar(@Valid @RequestBody SolicitudCompra compra, BindingResult errores, @RequestHeader(value = "X-Token-Sesion", required = false) String token,
-                                       HttpSession session) {
-        if (!"CLIENTE".equals(session.getAttribute("rol"))
-                || !(session.getAttribute("usuario") instanceof String correo)
-                || token == null || !token.equals(session.getAttribute("tokenCambioRol"))) {
+                                       HttpSession session, Principal cliente) {
+        if (token == null || !token.equals(session.getAttribute("tokenCambioRol"))) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("mensaje", "Inicia sesión con el rol Cliente para confirmar la compra."));
         }
@@ -63,7 +62,7 @@ public class VentaController {
         }
 
         try {
-            Venta venta = servicio.confirmar(correo, compra.getCodigo().toString(), compra.getArticulos());
+            Venta venta = servicio.confirmar(cliente.getName(), compra.getCodigo().toString(), compra.getArticulos());
             return ResponseEntity.ok(new CompraConfirmada(venta.getId(), venta.getTotal()));
         } catch (ResponseStatusException e) {
             return ResponseEntity.status(e.getStatusCode()).body(Map.of("mensaje", e.getReason()));
@@ -71,10 +70,7 @@ public class VentaController {
     }
 
     @GetMapping("/administrador/ventas")
-    public String mostrarVentas(@RequestParam(required = false) Long id, HttpSession session, Model model) {
-        if (!"ADMIN".equals(session.getAttribute("rol"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+    public String mostrarVentas(@RequestParam(required = false) Long id, Model model) {
         model.addAttribute("ventas", ventas.findAllByOrderByIdDesc());
         if (id != null) {
             model.addAttribute("ventaSeleccionada", ventas.findOneById(id)

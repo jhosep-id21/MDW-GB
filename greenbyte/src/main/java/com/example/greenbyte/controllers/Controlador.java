@@ -10,6 +10,7 @@ import com.example.greenbyte.repositorio.FichaPlantaRepository;
 import com.example.greenbyte.repositorio.ProductoRepository;
 import com.example.greenbyte.repositorio.UserRepository;
 import jakarta.servlet.http.HttpSession;
+import com.example.greenbyte.config.AutenticacionSesion;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -33,7 +34,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URLEncoder;
@@ -53,34 +53,22 @@ public class Controlador {
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AutenticacionSesion autenticacionSesion;
     private final CampaniaRepository campaniaRepository;
     private final FichaPlantaRepository fichaPlantaRepository;
 
     public Controlador(UserRepository userRepository,
             ProductoRepository productoRepository,
             CategoriaRepository categoriaRepository,
-            PasswordEncoder passwordEncoder,
+            PasswordEncoder passwordEncoder, AutenticacionSesion autenticacionSesion,
             CampaniaRepository campaniaRepository, FichaPlantaRepository fichaPlantaRepository) {
         this.userRepository = userRepository;
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
         this.passwordEncoder = passwordEncoder;
+        this.autenticacionSesion = autenticacionSesion;
         this.campaniaRepository = campaniaRepository;
         this.fichaPlantaRepository = fichaPlantaRepository;
-    }
-
-    @ModelAttribute
-    public void protegerRutasPorRol(HttpServletRequest request, HttpSession session) {
-        String ruta = String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
-        Object rol = session.getAttribute("rol");
-
-        if ((ruta.equals("/administrador") || ruta.startsWith("/administrador/")) && !"ADMIN".equals(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere el rol de administrador");
-        }
-        if ((ruta.equals("/gestor") || ruta.startsWith("/gestor/"))
-                && !"GESTOR".equals(rol)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere el rol de gestor");
-        }
     }
 
     // ================= Vistas Principales =================
@@ -237,15 +225,7 @@ public class Controlador {
     }
 
     @GetMapping("/manual-byte")
-    public String manualByte(HttpSession session, Model model,
-            RedirectAttributes redireccion) {
-        if (!Boolean.TRUE.equals(session.getAttribute("logueado"))) {
-            redireccion.addFlashAttribute("error", "Inicia sesión para acceder a Manual Byte.");
-            return "redirect:/";
-        }
-        if (!"CLIENTE".equals(session.getAttribute("rol"))) {
-            return "redirect:/elegir-rol";
-        }
+    public String manualByte(Model model) {
         model.addAttribute("fichas", fichaPlantaRepository.findByActivaTrueOrderByNombreAsc());
         return "manual-byte";
     }
@@ -344,7 +324,7 @@ public class Controlador {
     public record Credenciales(@NotBlank String correo, @NotBlank String clave) {}
 
     @PostMapping("/iniciar-sesion")
-    public String iniciarSesion(HttpServletRequest request,
+    public String iniciarSesion(HttpServletRequest request, HttpServletResponse response,
             @Valid @ModelAttribute Credenciales credenciales, BindingResult errores,
             HttpSession session,
             RedirectAttributes redireccion) {
@@ -386,9 +366,11 @@ public class Controlador {
                 redireccion.addFlashAttribute("success", "¡Bienvenido " + u.getNombre() + "!");
                 if (roles.size() > 1) {
                     session.removeAttribute("rol");
+                    autenticacionSesion.guardar(u.getCorreo(), null, request, response);
                     return "redirect:/elegir-rol";
                 }
                 session.setAttribute("rol", "CLIENTE");
+                autenticacionSesion.guardar(u.getCorreo(), "CLIENTE", request, response);
                 return "redirect:/";
             } else {
                 redireccion.addFlashAttribute("error", "Contraseña incorrecta");
@@ -411,7 +393,8 @@ public class Controlador {
 
     @PostMapping("/elegir-rol")
     public String cambiarRol(@RequestParam String rol, @RequestParam String token,
-            @RequestParam(defaultValue = "false") boolean compra, HttpSession session) {
+            @RequestParam(defaultValue = "false") boolean compra, HttpSession session,
+            HttpServletRequest request, HttpServletResponse response) {
         if (!token.equals(session.getAttribute("tokenCambioRol"))
                 || !(session.getAttribute("rolesPermitidos") instanceof List<?> roles)
                 || roles.size() < 2 || !roles.contains(rol)) {
@@ -421,12 +404,7 @@ public class Controlador {
             return "redirect:/elegir-rol?compra=true";
         }
         session.setAttribute("rol", rol);
-        return "redirect:/";
-    }
-
-    @GetMapping("/cerrar-sesion")
-    public String cerrarSesion(HttpSession session) {
-        session.invalidate();
+        autenticacionSesion.guardar((String) session.getAttribute("usuario"), rol, request, response);
         return "redirect:/";
     }
 

@@ -130,7 +130,7 @@ async function finalizarCompra(boton) {
 
         const respuesta = await fetch(panel.dataset.compras, {
             method: 'POST',
-            headers: {'Content-Type': 'application/json', 'X-Token-Sesion': panel.dataset.token},
+            headers: {'Content-Type': 'application/json', 'X-Token-Sesion': panel.dataset.token, [panel.dataset.csrfHeader]: panel.dataset.csrf},
             body: JSON.stringify({codigo: solicitud.codigo, articulos})
         });
         if (respuesta.redirected || respuesta.status === 403) {

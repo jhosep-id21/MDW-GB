@@ -6,9 +6,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
-import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -35,13 +35,6 @@ public class VigenciaSesion implements WebMvcConfigurer, HandlerInterceptor {
         }
 
         HttpSession session = request.getSession(false);
-        boolean sinSesion = session == null
-                || (!Boolean.TRUE.equals(session.getAttribute("logueado")) && session.getAttribute("rol") == null);
-        if (sinSesion && "GET".equals(request.getMethod()) && esRutaDePanel(request)) {
-            response.setHeader("Cache-Control", "no-store");
-            response.sendRedirect(request.getContextPath() + "/");
-            return false;
-        }
         if (session == null || !(session.getAttribute("usuario") instanceof String correo)) {
             return true;
         }
@@ -55,14 +48,9 @@ public class VigenciaSesion implements WebMvcConfigurer, HandlerInterceptor {
             }
         }
 
+        SecurityContextHolder.clearContext();
         session.invalidate();
         response.sendRedirect(request.getContextPath() + "/");
         return false;
     }
-    private boolean esRutaDePanel(HttpServletRequest request) {
-        String ruta = String.valueOf(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
-        return ruta.equals("/gestor") || ruta.startsWith("/gestor/")
-                || ruta.equals("/administrador") || ruta.startsWith("/administrador/");
-    }
-
 }
