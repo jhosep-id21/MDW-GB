@@ -571,3 +571,11 @@
     background-position: center;
     background-size: cover;
 }
+.tarjeta-producto:hover {
+  transform: scale(1.05);
+}
+
+.tarjeta-producto:hover .card-title,
+.tarjeta-producto:hover .card-text {
+  color: var(--gb-forest);
+}

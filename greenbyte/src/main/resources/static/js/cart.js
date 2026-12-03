@@ -103,8 +103,8 @@ async function finalizarCompra(boton) {
     const panel = document.getElementById('panel-carrito');
     if (panel.dataset.cliente !== 'true') {
         sessionStorage.setItem(COMPRA_PENDIENTE, 'true');
-        if (panel.dataset.sesion === 'true') {
-            window.location.assign(panel.dataset.selector);
+        if (panel.data.sesion === 'true') {
+            window.location.assign(panel.data.selector);
             return;
         }
 
@@ -207,7 +207,7 @@ function dibujarCarrito() {
         imagen.src = articulo.imagen || '/img-carousel/imagen-plantas.jpg';
         imagen.alt = String(articulo.nombre);
         imagen.loading = 'lazy';
-        imagen.style.cssText = 'width:56px;height:56px;object-fit:cover;border-radius:8px;';
+        imagen.style.cssString = 'width:56px;height:56px;object-fit:cover;border-radius:8px;';
         imagen.addEventListener('error', () => {
             imagen.src = '/img-carousel/imagen-plantas.jpg';
         }, { once: true });

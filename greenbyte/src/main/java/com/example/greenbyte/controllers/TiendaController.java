@@ -8,6 +8,7 @@ import com.example.greenbyte.repositorio.ProductoRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -86,8 +87,8 @@ public class TiendaController {
     }
 
     public record Contacto(
-            @NotBlank(message = "Escribe tus nombres") @Size(max = 100) String nombres,
-            @NotBlank(message = "Escribe tus apellidos") @Size(max = 100) String apellidos,
+            @NotBlank(message = "Escribe tus nombres") @Size(max = 100) @Pattern(regexp = "^(?=.{1,100}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ'\\s-]+$", message = "Los nombres solo pueden contener letras, espacios simples, guiones y apóstrofes") String nombres,
+            @NotBlank(message = "Escribe tus apellidos") @Size(max = 100) @Pattern(regexp = "^(?=.{1,100}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ'\\s-]+$", message = "Los apellidos solo pueden contener letras, espacios simples, guiones y apóstrofes") String apellidos,
             @NotBlank(message = "Escribe tu correo") @Email(message = "Escribe un correo válido")
             @Size(max = 255) String correo,
             @Size(max = 50) String telefono,
