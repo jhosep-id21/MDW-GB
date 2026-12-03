@@ -46,7 +46,7 @@ Desarrollada con Java, Spring Boot, Spring MVC, Thymeleaf, Bootstrap y MySQL.
    ```
 
 4. Abre `http://localhost:8080`.
-5. Si quieres cargar los 40 productos de muestra de las antiguas páginas de categorías, ejecuta `greenbyte/src/main/resources/catalogo-demo.sql` en MySQL después del primer arranque. El script agrega los productos que aún no existen por nombre y conserva los datos del catálogo existente.
+5. Si quieres cargar los 40 productos de muestra de las antiguas páginas de categorías, ejecuta `greenbyte/src/main/resources/datos_demo_para_cargar.sql` en MySQL después del primer arranque. El script agrega los productos que aún no existen por nombre y conserva los datos del catálogo existente.
 
 ## Cuentas y roles
 
