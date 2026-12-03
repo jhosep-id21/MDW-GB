@@ -497,6 +497,18 @@ class GreenbyteApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-reabrir=\"true\"")))
                 .andExpect(content().string(containsString("Contraseña incorrecta")));
+
+        var correoVacio = mvc.perform(post("/iniciar-sesion").param("clave", "prueba123"))
+                .andExpect(redirectedUrl("/")).andReturn();
+        mvc.perform(get("/").flashAttrs(correoVacio.getFlashMap()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Escribe tu correo")));
+
+        var claveVacia = mvc.perform(post("/iniciar-sesion").param("correo", usuario.getCorreo()))
+                .andExpect(redirectedUrl("/")).andReturn();
+        mvc.perform(get("/").flashAttrs(claveVacia.getFlashMap()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Escribe tu contraseña")));
     }
 
     @Test

@@ -1,4 +1,4 @@
-<div th:fragment="login" class="modal fade" id="modal-acceso" th:attr="data-reabrir=${erroresAcceso != null}" tabindex="-1" aria-hidden="true">
+<div th:fragment="login" class="modal fade" id="modal-acceso" th:attr="data-reabrir=${errorCorreoAcceso != null or errorClaveAcceso != null}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <!-- Se eliminó bg-dark y border-success. Se añadió shadow-lg y bordes redondeados suaves -->
         <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden bg-white">
@@ -21,16 +21,16 @@
                             style="letter-spacing: 0.5px;">Correo electrónico</label>
                         <input type="email" name="correo" id="correo"
                             class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
-                         aria-describedby="acceso-correo-error" th:classappend="${erroresAcceso?.['correo'] != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
-                        <div id="acceso-correo-error" class="invalid-feedback" th:text="${erroresAcceso?.['correo']}"></div>
+                         aria-describedby="acceso-correo-error" th:classappend="${errorCorreoAcceso != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
+                        <div id="acceso-correo-error" class="invalid-feedback" th:text="${errorCorreoAcceso}"></div>
                     </div>
                     <div class="mb-2">
                         <label class="form-label text-muted small fw-bold text-uppercase"
                             style="letter-spacing: 0.5px;">Contraseña</label>
                         <input type="password" name="clave" id="clave"
                             class="form-control form-control-lg bg-light border-0" placeholder="Tu contraseña"
-                         aria-describedby="acceso-clave-error" th:classappend="${erroresAcceso?.['clave'] != null} ? 'is-invalid' : ''">
-                        <div id="acceso-clave-error" class="invalid-feedback" th:text="${erroresAcceso?.['clave']}"></div>
+                         aria-describedby="acceso-clave-error" th:classappend="${errorClaveAcceso != null} ? 'is-invalid' : ''">
+                        <div id="acceso-clave-error" class="invalid-feedback" th:text="${errorClaveAcceso}"></div>
                     </div>
 
                     <!-- Botón principal Terracota -->

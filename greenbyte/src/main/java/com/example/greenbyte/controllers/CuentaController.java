@@ -25,9 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -103,14 +101,6 @@ public class CuentaController {
 
     // ================= Login (sesión) =================
 
-    private Map<String, String> mensajesPorCampo(BindingResult errores) {
-        Map<String, String> mensajes = new LinkedHashMap<>();
-        errores.getFieldErrors().forEach(error -> {
-            mensajes.merge(error.getField(), error.getDefaultMessage(), (primero, otro) -> primero + " " + otro);
-        });
-        return mensajes;
-    }
-
     public record Credenciales(
             @NotBlank(message = "Escribe tu correo") @Email(message = "Escribe un correo válido") String correo,
             @NotBlank(message = "Escribe tu contraseña") String clave) {}
@@ -121,8 +111,17 @@ public class CuentaController {
             HttpSession session,
             RedirectAttributes redireccion) {
         if (errores.hasErrors()) {
-            redireccion.addFlashAttribute("erroresAcceso", mensajesPorCampo(errores));
-            redireccion.addFlashAttribute("correoAcceso", credenciales.correo());
+            var errorCorreo = errores.getFieldError("correo");
+            var errorClave = errores.getFieldError("clave");
+            if (errorCorreo != null) {
+                redireccion.addFlashAttribute("errorCorreoAcceso", errorCorreo.getDefaultMessage());
+            }
+            if (errorClave != null) {
+                redireccion.addFlashAttribute("errorClaveAcceso", errorClave.getDefaultMessage());
+            }
+            if (credenciales.correo() != null) {
+                redireccion.addFlashAttribute("correoAcceso", credenciales.correo());
+            }
             return "redirect:/";
         }
 
@@ -166,12 +165,12 @@ public class CuentaController {
                 autenticacionSesion.guardar(u.getCorreo(), "CLIENTE", request, response);
                 return "redirect:/";
             } else {
-                redireccion.addFlashAttribute("erroresAcceso", Map.of("clave", "Contraseña incorrecta"));
+                redireccion.addFlashAttribute("errorClaveAcceso", "Contraseña incorrecta");
                 redireccion.addFlashAttribute("correoAcceso", correoLimpio);
                 return "redirect:/";
             }
         } else {
-            redireccion.addFlashAttribute("erroresAcceso", Map.of("correo", "El correo no está registrado"));
+            redireccion.addFlashAttribute("errorCorreoAcceso", "El correo no está registrado");
             redireccion.addFlashAttribute("correoAcceso", correoLimpio);
             return "redirect:/";
         }
