@@ -6,6 +6,7 @@ import com.example.greenbyte.repositorio.CategoriaRepository;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -44,7 +45,8 @@ public class CategoriaController {
 
     public record NombreCategoria(
             @NotBlank(message = "Escribe el nombre de la categoría")
-            @Size(max = 50, message = "El nombre puede tener hasta 50 caracteres") String nombre) {}
+            @Size(max = 50, message = "El nombre puede tener hasta 50 caracteres")
+            @Pattern(regexp = "^[a-zA-ZÀ-ÿ]+(?:\\s+[a-zA-ZÀ-ÿ]+)*$", message = "El nombre solo debe contener letras y espacios simples") String nombre) {}
 
     @PostMapping
     public String guardarCategoria(@RequestParam(required = false) Long id,

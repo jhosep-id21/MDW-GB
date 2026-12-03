@@ -56,8 +56,8 @@ public class UsuarioAdminController {
     }
 
     public record EdicionUsuario(
-            @NotBlank(message = "Escribe el nombre") @Size(max = 255) String nombre,
-            @NotBlank(message = "Escribe el teléfono") @Size(max = 255) String telefono,
+            @NotBlank(message = "Escribe el nombre") @Size(max = 255) @Pattern(regexp = "^(?=.{1,255}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ]+(?:\\s+[a-zA-ZÀ-ÿ]+)*$", message = "El nombre solo debe contener letras y espacios simples") String nombre,
+            @NotBlank(message = "Escribe el teléfono") @Size(max = 255) @Pattern(regexp = "^\\+?[0-9]+(?:\\s[0-9]+)*$", message = "El teléfono solo puede contener números, + y -, sin espacios dobles") String telefono,
             @NotBlank(message = "Selecciona el rol")
             @Pattern(regexp = "[UGA]", message = "Selecciona un rol válido") String acceso) {}
 

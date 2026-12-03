@@ -207,7 +207,11 @@ function dibujarCarrito() {
         imagen.src = articulo.imagen || '/img-carousel/imagen-plantas.jpg';
         imagen.alt = String(articulo.nombre);
         imagen.loading = 'lazy';
-        imagen.style.cssString = 'width:56px;height:56px;object-fit:cover;border-radius:8px;';
+        imagen.style.width = '100%';
+        imagen.style.maxWidth = '80px';
+        imagen.style.height = 'auto';
+        imagen.style.objectFit = 'cover';
+        imagen.style.borderRadius = '8px';
         imagen.addEventListener('error', () => {
             imagen.src = '/img-carousel/imagen-plantas.jpg';
         }, { once: true });

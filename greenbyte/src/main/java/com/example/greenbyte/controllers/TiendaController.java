@@ -91,7 +91,7 @@ public class TiendaController {
             @NotBlank(message = "Escribe tus apellidos") @Size(max = 100) @Pattern(regexp = "^(?=.{1,100}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ'\\s-]+$", message = "Los apellidos solo pueden contener letras, espacios simples, guiones y apóstrofes") String apellidos,
             @NotBlank(message = "Escribe tu correo") @Email(message = "Escribe un correo válido")
             @Size(max = 255) String correo,
-            @Size(max = 50) String telefono,
+            @Size(max = 50) @Pattern(regexp = "^\\+?[0-9]+(?:\\s[0-9]+)*$", message = "El teléfono solo puede contener números, + y -, sin espacios dobles") String telefono,
             @NotBlank(message = "Selecciona un asunto") @Size(max = 100) String asunto,
             @NotBlank(message = "Escribe tu mensaje") @Size(max = 1500) String mensaje,
             boolean acepto) {}
