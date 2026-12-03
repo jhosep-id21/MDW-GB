@@ -25,15 +25,15 @@ Desarrollada con Java, Spring Boot, Spring MVC, Thymeleaf, Bootstrap y MySQL.
    **Windows PowerShell**
    ```powershell
    $env:DB_URL="jdbc:mysql://localhost:3306/greenbyte?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
-   $env:DB_USERNAME="greenbyte"
-   $env:DB_PASSWORD="tu contraseña"
+   $env:DB_USER="greenbyte"
+   $env:DB_PASS="tu contraseña"
    ```
 
    **Linux / macOS**
    ```bash
    export DB_URL="jdbc:mysql://localhost:3306/greenbyte?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
-   export DB_USERNAME="greenbyte"
-   export DB_PASSWORD="tu contraseña"
+   export DB_USER="greenbyte"
+   export DB_PASS="tu contraseña"
    ```
 
 3. Desde la carpeta `greenbyte`, ejecuta:
