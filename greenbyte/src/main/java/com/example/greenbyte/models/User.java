@@ -11,12 +11,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
 
-@Getter 
+@Getter
 @Setter
 
 @Table(name = "`user`")
@@ -29,11 +30,13 @@ public class User {
     @NotBlank(message = "El nombre no puede estar vacío")
     @Column(nullable = false)
     @Size(max = 255, message = "El nombre puede tener hasta 255 caracteres")
+    @Pattern(regexp = "^(?=.{1,255}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ'\\s-]+$", message = "El nombre solo puede contener letras y espacios simples")
     private String nombre;
 
     @NotBlank(message = "El teléfono no puede estar vacío")
     @Column(nullable = false)
     @Size(max = 255, message = "El teléfono puede tener hasta 255 caracteres")
+    @Pattern(regexp = "^(?!.*\\s{2})[\\d\\+\\-\\s]+$", message = "El teléfono no puede tener espacios seguidos")
     private String telefono;
 
     @NotNull(message = "El nivel de acceso no puede estar vacío")

@@ -60,12 +60,14 @@
                         <div class="row">
                             <div class="mb-3 col-md-6">
                                 <label for="cNombres" class="form-label fw-bold">Nombres</label>
-                                <input type="text" class="form-control form-control-lg" id="cNombres" th:field="*{nombres}" th:errorclass="is-invalid">
+                                <input type="text" class="form-control form-control-lg" id="cNombres" th:field="*{nombres}" th:errorclass="is-invalid"
+                                pattern="^(?=.{1,100}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ'\\s-]+$">
                                 <div class="invalid-feedback d-block" th:errors="*{nombres}"></div>
                             </div>
                             <div class="mb-3 col-md-6">
                                 <label for="cApellidos" class="form-label fw-bold">Apellidos</label>
-                                <input type="text" class="form-control form-control-lg" id="cApellidos" th:field="*{apellidos}" th:errorclass="is-invalid">
+                                <input type="text" class="form-control form-control-lg" id="cApellidos" th:field="*{apellidos}" th:errorclass="is-invalid"
+                                pattern="^(?=.{1,100}$)(?!.*\\s{2})[a-zA-ZÀ-ÿ'\\s-]+$">
                                 <div class="invalid-feedback d-block" th:errors="*{apellidos}"></div>
                             </div>
                         </div>
