@@ -21,16 +21,16 @@
                             style="letter-spacing: 0.5px;">Correo electrónico</label>
                         <input type="email" name="correo" id="correo"
                             class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
-                         aria-describedby="acceso-correo-error" th:classappend="${erroresAcceso != null and erroresAcceso.correo != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
-                        <div id="acceso-correo-error" class="invalid-feedback" th:text="${erroresAcceso?.get('correo')}"></div>
+                         aria-describedby="acceso-correo-error" th:classappend="${erroresAcceso?.['correo'] != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
+                        <div id="acceso-correo-error" class="invalid-feedback" th:text="${erroresAcceso?.['correo']}"></div>
                     </div>
                     <div class="mb-2">
                         <label class="form-label text-muted small fw-bold text-uppercase"
                             style="letter-spacing: 0.5px;">Contraseña</label>
                         <input type="password" name="clave" id="clave"
                             class="form-control form-control-lg bg-light border-0" placeholder="Tu contraseña"
-                         aria-describedby="acceso-clave-error" th:classappend="${erroresAcceso != null and erroresAcceso.clave != null} ? 'is-invalid' : ''">
-                        <div id="acceso-clave-error" class="invalid-feedback" th:text="${erroresAcceso?.get('clave')}"></div>
+                         aria-describedby="acceso-clave-error" th:classappend="${erroresAcceso?.['clave'] != null} ? 'is-invalid' : ''">
+                        <div id="acceso-clave-error" class="invalid-feedback" th:text="${erroresAcceso?.['clave']}"></div>
                     </div>
 
                     <!-- Botón principal Terracota -->

@@ -481,6 +481,25 @@ class GreenbyteApplicationTests {
     }
 
     @Test
+    void contrasenaIncorrectaReabreElModalConElError() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
+        User usuario = new User();
+        usuario.setNombre("Cliente de prueba");
+        usuario.setCorreo("acceso-incorrecto@example.com");
+        usuario.setTelefono("999999996");
+        usuario.setClave(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("prueba123"));
+        usuarios.save(usuario);
+
+        var intento = mvc.perform(post("/iniciar-sesion").param("correo", usuario.getCorreo())
+                        .param("clave", "incorrecta"))
+                .andExpect(redirectedUrl("/")).andReturn();
+        mvc.perform(get("/").flashAttrs(intento.getFlashMap()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-reabrir=\"true\"")))
+                .andExpect(content().string(containsString("Contraseña incorrecta")));
+    }
+
+    @Test
     void registroSeCompletaDesdeSuPagina() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         String correo = "registro-pagina@example.com";
