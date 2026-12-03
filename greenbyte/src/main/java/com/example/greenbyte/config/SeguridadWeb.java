@@ -26,7 +26,7 @@ public class SeguridadWeb {
                 .authorizeHttpRequests(reglas -> reglas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/administrador", "/administrador/**").hasRole("ADMIN")
-                        .requestMatchers("/gestor", "/gestor/**","/manual-byte").hasRole("GESTOR")
+                        .requestMatchers("/gestor", "/gestor/**").hasRole("GESTOR")
                         .requestMatchers("/manual-byte", "/compras").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.POST, "/elegir-rol").authenticated()
                         .anyRequest().permitAll())
