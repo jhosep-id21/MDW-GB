@@ -481,20 +481,43 @@ class GreenbyteApplicationTests {
     }
 
     @Test
-    void registroModalValidaLaConfirmacionEnElServidor() throws Exception {
+    void registroSeCompletaDesdeSuPagina() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
-        String registro = """
-                {"nombre":"Registro de prueba","telefono":"999999997","correo":"validacion-modal@example.com",
-                 "clave":"prueba123","repetirClave":"otra1234"}
-                """;
-        mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON).content(registro))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensaje").value("Las contraseñas no coinciden."))
-                .andExpect(jsonPath("$.campos.repetirClave").value("Las contraseñas no coinciden."));
-        assertTrue(usuarios.findByCorreo("validacion-modal@example.com").isEmpty());
-        mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON)
-                        .content(registro.replace("otra1234", "prueba123")))
+        String correo = "registro-pagina@example.com";
+        MockHttpSession cliente = sesionConRol("CLIENTE");
+        mvc.perform(get("/registro").session(cliente)).andExpect(redirectedUrl("/"));
+        mvc.perform(post("/registro").session(cliente).param("nombre", "Registro de prueba")
+                        .param("telefono", "999999997").param("correo", correo).param("clave", "prueba123")
+                        .param("confirmarClave", "prueba123"))
+                .andExpect(redirectedUrl("/"));
+        assertTrue(usuarios.findByCorreo(correo).isEmpty());
+        mvc.perform(get("/registro"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("fondo-verde-plantas.png")))
+                .andExpect(content().string(containsString("href=\"/registro\"")));
+        mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/registro").param("correo", correo))
                 .andExpect(status().isOk());
+        assertTrue(usuarios.findByCorreo(correo).isEmpty());
+
+        var formulario = post("/registro").param("nombre", "Registro de prueba")
+                .param("telefono", "999999997").param("correo", correo).param("clave", "prueba123");
+        mvc.perform(formulario)
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Confirma tu contraseña.")));
+        mvc.perform(formulario.param("confirmarClave", "diferente123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Las contraseñas no coinciden.")));
+        assertTrue(usuarios.findByCorreo(correo).isEmpty());
+
+        mvc.perform(post("/registro").param("nombre", "Registro de prueba")
+                        .param("telefono", "999999997").param("correo", correo).param("clave", "prueba123")
+                        .param("confirmarClave", "prueba123"))
+                .andExpect(redirectedUrl("/"));
+        User usuario = usuarios.findByCorreo(correo).orElseThrow();
+        assertEquals(Character.valueOf('U'), usuario.getAcceso());
+        assertTrue(usuario.getClave().startsWith("$2a$"));
     }
 
     @Test

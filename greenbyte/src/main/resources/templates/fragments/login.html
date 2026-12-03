@@ -15,117 +15,35 @@
 
             <div class="modal-body px-4 pb-4">
                 <p id="motivo-acceso" class="alert alert-info small d-none" role="status"></p>
-                <!-- Pestañas (Tabs) personalizadas -->
-                <ul class="nav nav-underline mb-4" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <!-- Usamos nav-underline de Bootstrap 5.3+ y estilos para el color activo -->
-                        <button class="nav-link active fw-bold" id="pestana-acceso" data-bs-toggle="tab"
-                            data-bs-target="#panel-acceso" type="button" role="tab">Iniciar Sesión</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-bold text-muted" id="pestana-registro" data-bs-toggle="tab"
-                            data-bs-target="#panel-registro" type="button" role="tab">Registrarse</button>
-                    </li>
-                </ul>
-
-                <div class="tab-content">
-                    <!-- ACCESO: credenciales enviadas mediante POST y sesión de servidor. -->
-                    <div class="tab-pane fade show active" id="panel-acceso" role="tabpanel">
-                        <div id="acceso-aviso" class="alert alert-success py-2 small d-none" role="status"></div>
-                        <form novalidate th:action="@{/iniciar-sesion}" method="post" id="formulario-acceso">
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase"
-                                    style="letter-spacing: 0.5px;">Correo electrónico</label>
-                                <input type="email" name="correo" id="correo"
-                                    class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
-                                 aria-describedby="acceso-correo-error" th:classappend="${erroresAcceso != null and erroresAcceso.correo != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
-                                <div id="acceso-correo-error" class="invalid-feedback" th:text="${erroresAcceso?.get('correo')}"></div>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label text-muted small fw-bold text-uppercase"
-                                    style="letter-spacing: 0.5px;">Contraseña</label>
-                                <input type="password" name="clave" id="clave"
-                                    class="form-control form-control-lg bg-light border-0" placeholder="Tu contraseña"
-                                 aria-describedby="acceso-clave-error" th:classappend="${erroresAcceso != null and erroresAcceso.clave != null} ? 'is-invalid' : ''">
-                                <div id="acceso-clave-error" class="invalid-feedback" th:text="${erroresAcceso?.get('clave')}"></div>
-                            </div>
-
-                            <!-- Botón principal Terracota -->
-                            <button type="submit" class="btn btn-success w-100 py-3 mb-3 fw-bold">
-                                INGRESAR
-                            </button>
-
-                            <div class="text-center small text-muted">
-                                ¿Nuevo aquí? <a href="#" onclick="irARegistro(event)"
-                                    class="fw-bold text-decoration-none text-verde">Crea tu cuenta
-                                    gratis</a>
-                            </div>
-                        </form>
+                <form novalidate th:action="@{/iniciar-sesion}" method="post" id="formulario-acceso">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold text-uppercase"
+                            style="letter-spacing: 0.5px;">Correo electrónico</label>
+                        <input type="email" name="correo" id="correo"
+                            class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
+                         aria-describedby="acceso-correo-error" th:classappend="${erroresAcceso != null and erroresAcceso.correo != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
+                        <div id="acceso-correo-error" class="invalid-feedback" th:text="${erroresAcceso?.get('correo')}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label text-muted small fw-bold text-uppercase"
+                            style="letter-spacing: 0.5px;">Contraseña</label>
+                        <input type="password" name="clave" id="clave"
+                            class="form-control form-control-lg bg-light border-0" placeholder="Tu contraseña"
+                         aria-describedby="acceso-clave-error" th:classappend="${erroresAcceso != null and erroresAcceso.clave != null} ? 'is-invalid' : ''">
+                        <div id="acceso-clave-error" class="invalid-feedback" th:text="${erroresAcceso?.get('clave')}"></div>
                     </div>
 
-                    <!-- REGISTRO -->
-                    <div class="tab-pane fade" id="panel-registro" role="tabpanel">
-                        <form novalidate id="formulario-registro" th:attr="data-url=@{/crear},data-csrf=${_csrf.token},data-csrf-header=${_csrf.headerName}" onsubmit="return crearCuenta(event)">
-                            <!-- Nombre y Correo (Ya los tenías) -->
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase">Nombre
-                                    completo</label>
-                                <input type="text" id="registro-nombre"
-                                    class="form-control form-control-lg bg-light border-0" placeholder="Ej: Ana Torres"
-                                 aria-describedby="registro-nombre-error">
-                                <div class="invalid-feedback" id="registro-nombre-error" data-error-campo="nombre"></div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase">Correo
-                                    electrónico</label>
-                                <input type="email" id="registro-correo"
-                                    class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
-                                 aria-describedby="registro-correo-error">
-                                <div class="invalid-feedback" id="registro-correo-error" data-error-campo="correo"></div>
-                            </div>
+                    <!-- Botón principal Terracota -->
+                    <button type="submit" class="btn btn-success w-100 py-3 mb-3 fw-bold">
+                        INGRESAR
+                    </button>
 
-                            <!-- NUEVO: Teléfono -->
-                            <div class="mb-3">
-                                <label class="form-label text-muted small fw-bold text-uppercase">Teléfono (para
-                                    envíos)</label>
-                                <input type="tel" id="registro-telefono"
-                                    class="form-control form-control-lg bg-light border-0" placeholder="999 999 999"
-                                 aria-describedby="registro-telefono-error">
-                                <div class="invalid-feedback" id="registro-telefono-error" data-error-campo="telefono"></div>
-                            </div>
-
-                            <!-- Contraseñas (Ya las tenías) -->
-                            <div class="row mb-3">
-                                <div class="col-6">
-                                    <label class="form-label text-muted small fw-bold text-uppercase">Contraseña</label>
-                                    <input type="password" id="registro-clave"
-                                        class="form-control form-control-lg bg-light border-0" aria-describedby="registro-clave-error">
-                                    <div class="invalid-feedback" id="registro-clave-error" data-error-campo="clave"></div>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label text-muted small fw-bold text-uppercase">Repetir
-                                        contraseña</label>
-                                    <input type="password" id="registro-clave-repetida"
-                                        class="form-control form-control-lg bg-light border-0" aria-describedby="registro-clave-repetida-error">
-                                    <div class="invalid-feedback" id="registro-clave-repetida-error" data-error-campo="repetirClave"></div>
-                                </div>
-                            </div>
-
-                            <!-- Alertas (Ya las tenías) -->
-                            <div id="registro-error" class="alert alert-danger py-2 small d-none border-0"></div>
-                            <div id="registro-aviso" class="alert alert-success py-2 small d-none border-0"></div>
-
-                            <!-- Botón -->
-                            <button type="submit" class="btn btn-success w-100 py-3 mb-3 fw-bold">
-                                CREAR CUENTA
-                            </button>
-
-                            <div class="text-center small text-muted" style="font-size: 0.8rem;">
-                                Tus datos están protegidos y nunca compartiremos tu información.
-                            </div>
-                        </form>
+                    <div class="text-center small text-muted">
+                        ¿Nuevo aquí? <a th:href="@{/registro}"
+                            class="fw-bold text-decoration-none text-verde">Crea tu cuenta
+                            gratis</a>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>

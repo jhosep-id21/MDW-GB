@@ -15,7 +15,8 @@
 <div th:replace="~{fragments/login :: login}"></div>
 <div th:replace="~{fragments/cart :: carrito}"></div>
 
-<main class="container py-5">
+<main class="py-5 registro-fondo" th:style="|background-image: url('@{/fondo-verde-plantas.png}')|">
+    <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-4">
             <div class="card shadow-sm border-0">
@@ -45,7 +46,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-uppercase">Teléfono</label>
                             <input type="tel" th:field="*{telefono}" class="form-control"
-                                   placeholder="+34 600 000 000">
+                                   placeholder="+51 999 999 999">
                             <div th:if="${#fields.hasErrors('telefono')}" class="invalid-feedback d-block">
                                 <span th:errors="*{telefono}"></span>
                             </div>
@@ -61,9 +62,6 @@
                             </div>
                         </div>
 
-                        <!-- Nivel de acceso (oculto: por defecto USER) -->
-                        <input type="hidden" th:field="*{acceso}" value="U"/>
-
                         <!-- Clave -->
                         <div class="mb-4">
                             <label class="form-label fw-bold small text-uppercase">Contraseña</label>
@@ -73,10 +71,14 @@
                                 <span th:errors="*{clave}"></span>
                             </div>
                         </div>
-
-                        <!-- Errores globales de negocio (correo duplicado) -->
-                        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger mb-3">
-                            <span th:each="err : ${#fields.errors('*')}" th:text="${err}"></span>
+                        <div class="mb-4">
+                            <label for="confirmarClave" class="form-label fw-bold small text-uppercase">Confirma tu contraseña</label>
+                            <input type="password" id="confirmarClave" name="confirmarClave" class="form-control"
+                                   autocomplete="new-password" placeholder="••••••••"
+                                   th:classappend="${errorConfirmarClave != null} ? 'is-invalid'"
+                                   th:attr="aria-describedby=${errorConfirmarClave != null} ? 'confirmar-clave-error'">
+                            <div th:if="${errorConfirmarClave != null}" id="confirmar-clave-error"
+                                 class="invalid-feedback d-block" th:text="${errorConfirmarClave}"></div>
                         </div>
 
                         <button type="submit" class="btn btn-success w-100 py-2">
@@ -90,6 +92,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </main>
 

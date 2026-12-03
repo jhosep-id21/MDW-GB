@@ -8,14 +8,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,17 +19,15 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.nio.charset.StandardCharsets;
+import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,7 +48,10 @@ public class CuentaController {
     // ================= Registro con Spring Validator =================
 
     @GetMapping("/registro")
-    public String mostrarRegistro(Model model) {
+    public String mostrarRegistro(Model model, Principal usuarioAutenticado) {
+        if (usuarioAutenticado != null) {
+            return "redirect:/";
+        }
         if (!model.containsAttribute("usuario")) {
             model.addAttribute("usuario", new User());
         }
@@ -63,11 +60,22 @@ public class CuentaController {
 
     @PostMapping("/registro")
     public String registrarUsuario(@Valid @ModelAttribute("usuario") User usuario,
-            BindingResult result,
+            BindingResult result, @RequestParam(required = false) String confirmarClave,
+            Principal usuarioAutenticado, Model model,
             RedirectAttributes redireccion) {
+        if (usuarioAutenticado != null) {
+            return "redirect:/";
+        }
+
         // 1. Si hay errores de validación (@NotEmpty, @Email, etc.), volvemos al
         // formulario
-        if (result.hasErrors()) {
+        boolean faltaConfirmacion = confirmarClave == null || confirmarClave.isBlank();
+        if (faltaConfirmacion) {
+            model.addAttribute("errorConfirmarClave", "Confirma tu contraseña.");
+        } else if (!confirmarClave.equals(usuario.getClave())) {
+            model.addAttribute("errorConfirmarClave", "Las contraseñas no coinciden.");
+        }
+        if (result.hasErrors() || model.containsAttribute("errorConfirmarClave")) {
             return "registro";
         }
 
@@ -93,60 +101,12 @@ public class CuentaController {
         return "redirect:/";
     }
 
-    public record RegistroModal(
-            @NotBlank(message = "Escribe tu nombre") @Size(max = 255) String nombre,
-            @NotBlank(message = "Escribe tu correo") @Email(message = "Escribe un correo válido")
-            @Size(max = 255) String correo,
-            @NotBlank(message = "Escribe tu teléfono") @Size(max = 255) String telefono,
-            @NotBlank(message = "Escribe tu contraseña")
-            @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres") String clave,
-            @NotBlank(message = "Repite tu contraseña") String repetirClave) {
-        @AssertTrue(message = "Las contraseñas no coinciden.")
-        public boolean isConfirmacionValida() {
-            return clave == null || repetirClave == null || Objects.equals(clave, repetirClave);
-        }
-    }
-
-    @PostMapping("/crear")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> registrarUsuarioDesdeModal(
-            @Valid @RequestBody RegistroModal formulario, BindingResult errores) {
-        if (errores.hasErrors()) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "mensaje", errores.getAllErrors().getFirst().getDefaultMessage(),
-                    "campos", mensajesPorCampo(errores)));
-        }
-        if (formulario.clave().getBytes(StandardCharsets.UTF_8).length > 72) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", "La contraseña supera el tamaño permitido.",
-                    "campos", Map.of("clave", "La contraseña supera el tamaño permitido.")));
-        }
-
-        String correo = formulario.correo().strip().toLowerCase(java.util.Locale.ROOT);
-        if (userRepository.findByCorreo(correo).isPresent()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", "Este correo ya está registrado.",
-                    "campos", Map.of("correo", "Este correo ya está registrado.")));
-        }
-        User usuario = new User();
-        usuario.setNombre(formulario.nombre().strip());
-        usuario.setCorreo(correo);
-        usuario.setTelefono(formulario.telefono().strip());
-        usuario.setClave(passwordEncoder.encode(formulario.clave()));
-        try {
-            userRepository.save(usuario);
-        } catch (DataIntegrityViolationException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", "No se pudo registrar ese correo.",
-                    "campos", Map.of("correo", "No se pudo registrar ese correo.")));
-        }
-        return ResponseEntity.ok(Map.of("mensaje", "Cuenta creada. Ya puedes iniciar sesión."));
-    }
-
     // ================= Login (sesión) =================
 
     private Map<String, String> mensajesPorCampo(BindingResult errores) {
         Map<String, String> mensajes = new LinkedHashMap<>();
         errores.getFieldErrors().forEach(error -> {
-            String campo = "confirmacionValida".equals(error.getField()) ? "repetirClave" : error.getField();
-            mensajes.merge(campo, error.getDefaultMessage(), (primero, otro) -> primero + " " + otro);
+            mensajes.merge(error.getField(), error.getDefaultMessage(), (primero, otro) -> primero + " " + otro);
         });
         return mensajes;
     }

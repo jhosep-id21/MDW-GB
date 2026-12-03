@@ -565,3 +565,9 @@
   outline: 2px solid var(--gb-forest);
   outline-offset: 2px;
 }
+
+.registro-fondo {
+    background-color: #16422b;
+    background-position: center;
+    background-size: cover;
+}
