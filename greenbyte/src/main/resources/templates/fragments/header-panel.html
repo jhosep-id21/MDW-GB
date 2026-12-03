@@ -2,10 +2,13 @@
      th:attr="aria-label=${titulo}">
     <script th:if="${session.logueado == true}" th:src="@{/js/historial-sesion.js}" defer></script>
     <div class="container-fluid px-4 px-lg-5">
-        <span class="navbar-brand d-flex align-items-center gap-2">
+        <a th:href="@{/}">
+            <span class="navbar-brand d-flex align-items-center gap-2">
             <img th:src="@{/iconos/icono-greenbyte.png}" alt="" width="40" height="40">
             <span class="titulo-marca">Green<span>Byte</span></span>
         </span>
+        </a>
+        
         <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navegacion-panel" aria-controls="navegacion-panel"
                 aria-expanded="false" aria-label="Abrir menú del panel">
@@ -18,13 +21,13 @@
                 </li>
                 <th:block th:if="${session.rol == 'GESTOR'}">
                     <li class="nav-item"><a class="nav-link" th:href="@{/gestor}" th:classappend="${seccion == 'productos'} ? 'active'"
-                        th:attr="aria-current=${seccion == 'productos'} ? 'page' : null">Productos</a></li>
+                        th:attr="aria-current=${seccion == 'productos'} ? 'page' : null">Gestionar Productos</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/gestor/categorias}" th:classappend="${seccion == 'categorias'} ? 'active'"
-                        th:attr="aria-current=${seccion == 'categorias'} ? 'page' : null">Categorías</a></li>
+                        th:attr="aria-current=${seccion == 'categorias'} ? 'page' : null">Gestionar Categorías</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/gestor/campanias}" th:classappend="${seccion == 'campanias'} ? 'active'"
-                        th:attr="aria-current=${seccion == 'campanias'} ? 'page' : null">Campañas</a></li>
+                        th:attr="aria-current=${seccion == 'campanias'} ? 'page' : null">Gestionar Campañas</a></li>
                     <li class="nav-item"><a class="nav-link" th:href="@{/gestor/fichas}" th:classappend="${seccion == 'fichas'} ? 'active'"
-                        th:attr="aria-current=${seccion == 'fichas'} ? 'page' : null">Fichas técnicas</a></li>
+                        th:attr="aria-current=${seccion == 'fichas'} ? 'page' : null">GestionarFichas técnicas</a></li>
                 </th:block>
                 <li class="nav-item" th:if="${session.rol == 'ADMIN'}">
                     <a class="nav-link" th:href="@{/administrador/usuarios}" th:classappend="${seccion == 'usuarios'} ? 'active'"

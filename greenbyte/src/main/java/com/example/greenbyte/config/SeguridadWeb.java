@@ -21,13 +21,12 @@ public class SeguridadWeb {
 
     @Bean
     SecurityFilterChain filtros(HttpSecurity http, HttpSessionSecurityContextRepository contextos) throws Exception {
-        http
-                .securityContext(config -> config.securityContextRepository(contextos))
+        http.securityContext(config -> config.securityContextRepository(contextos))
                 .requestCache(cache -> cache.disable())
                 .authorizeHttpRequests(reglas -> reglas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/administrador", "/administrador/**").hasRole("ADMIN")
-                        .requestMatchers("/gestor", "/gestor/**").hasRole("GESTOR")
+                        .requestMatchers("/gestor", "/gestor/**","/manual-byte").hasRole("GESTOR")
                         .requestMatchers("/manual-byte", "/compras").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.POST, "/elegir-rol").authenticated()
                         .anyRequest().permitAll())

@@ -1,4 +1,4 @@
-<div th:fragment="login" class="modal fade" id="modal-acceso" tabindex="-1" aria-hidden="true">
+<div th:fragment="login" class="modal fade" id="modal-acceso" th:attr="data-reabrir=${erroresAcceso != null}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <!-- Se eliminó bg-dark y border-success. Se añadió shadow-lg y bordes redondeados suaves -->
         <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden bg-white">
@@ -38,14 +38,16 @@
                                     style="letter-spacing: 0.5px;">Correo electrónico</label>
                                 <input type="email" name="correo" id="correo"
                                     class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
-                                >
+                                 aria-describedby="acceso-correo-error" th:classappend="${erroresAcceso != null and erroresAcceso.correo != null} ? 'is-invalid' : ''" th:value="${correoAcceso}">
+                                <div id="acceso-correo-error" class="invalid-feedback" th:text="${erroresAcceso?.get('correo')}"></div>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label text-muted small fw-bold text-uppercase"
                                     style="letter-spacing: 0.5px;">Contraseña</label>
                                 <input type="password" name="clave" id="clave"
                                     class="form-control form-control-lg bg-light border-0" placeholder="Tu contraseña"
-                                >
+                                 aria-describedby="acceso-clave-error" th:classappend="${erroresAcceso != null and erroresAcceso.clave != null} ? 'is-invalid' : ''">
+                                <div id="acceso-clave-error" class="invalid-feedback" th:text="${erroresAcceso?.get('clave')}"></div>
                             </div>
 
                             <!-- Botón principal Terracota -->
@@ -70,14 +72,16 @@
                                     completo</label>
                                 <input type="text" id="registro-nombre"
                                     class="form-control form-control-lg bg-light border-0" placeholder="Ej: Ana Torres"
-                                >
+                                 aria-describedby="registro-nombre-error">
+                                <div class="invalid-feedback" id="registro-nombre-error" data-error-campo="nombre"></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label text-muted small fw-bold text-uppercase">Correo
                                     electrónico</label>
                                 <input type="email" id="registro-correo"
                                     class="form-control form-control-lg bg-light border-0" placeholder="tu@correo.com"
-                                >
+                                 aria-describedby="registro-correo-error">
+                                <div class="invalid-feedback" id="registro-correo-error" data-error-campo="correo"></div>
                             </div>
 
                             <!-- NUEVO: Teléfono -->
@@ -86,7 +90,8 @@
                                     envíos)</label>
                                 <input type="tel" id="registro-telefono"
                                     class="form-control form-control-lg bg-light border-0" placeholder="999 999 999"
-                                >
+                                 aria-describedby="registro-telefono-error">
+                                <div class="invalid-feedback" id="registro-telefono-error" data-error-campo="telefono"></div>
                             </div>
 
                             <!-- Contraseñas (Ya las tenías) -->
@@ -94,13 +99,15 @@
                                 <div class="col-6">
                                     <label class="form-label text-muted small fw-bold text-uppercase">Contraseña</label>
                                     <input type="password" id="registro-clave"
-                                        class="form-control form-control-lg bg-light border-0">
+                                        class="form-control form-control-lg bg-light border-0" aria-describedby="registro-clave-error">
+                                    <div class="invalid-feedback" id="registro-clave-error" data-error-campo="clave"></div>
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label text-muted small fw-bold text-uppercase">Repetir
                                         contraseña</label>
                                     <input type="password" id="registro-clave-repetida"
-                                        class="form-control form-control-lg bg-light border-0">
+                                        class="form-control form-control-lg bg-light border-0" aria-describedby="registro-clave-repetida-error">
+                                    <div class="invalid-feedback" id="registro-clave-repetida-error" data-error-campo="repetirClave"></div>
                                 </div>
                             </div>
 

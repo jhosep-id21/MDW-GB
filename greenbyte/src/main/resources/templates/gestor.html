@@ -115,7 +115,7 @@
         <!-- ================= MODAL 1: REGISTRAR NUEVO PRODUCTO ================= -->
         <div class="modal fade" id="modal-crear-producto" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
-                <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-content bg-success text-white border-secondary">
                     <form novalidate th:action="@{/gestor/productos/guardar}" method="post" th:object="${nuevoProducto}">
                         <div class="modal-header border-secondary">
                             <h5 class="modal-title"><i class="bi bi-plus-circle text-success me-2"></i>Registrar Nuevo
@@ -178,7 +178,8 @@
                             <div class="mb-3">
                                 <label class="form-label small fw-bold">Enlace o Ruta de la Imagen</label>
                                 <input type="text" th:field="*{imagen}" class="form-control"
-                                    placeholder="https://ejemplo.com/foto.jpg o plantas/interior/planta.webp">
+                                    placeholder="https://ejemplo.com/foto.jpg o plantas/interior/planta.webp" th:errorclass="is-invalid">
+                                <div class="invalid-feedback d-block" th:errors="*{imagen}"></div>
                                 <div class="form-text text-white-50 small">Opcional. Si se deja vacío se usará una
                                     imagen predeterminada.</div>
                             </div>
@@ -197,7 +198,7 @@
         <!-- ================= MODAL 2: EDITAR PRODUCTO EXISTENTE ================= -->
         <div class="modal fade" id="modal-editar-producto" th:attr="data-panel-url=@{/gestor}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
-                <div class="modal-content bg-verde-oscuro text-white border-secondary">
+                <div class="modal-content bg-success text-white border-secondary">
                     <form novalidate th:action="@{'/gestor/productos/editar/' + ${productoId != null ? productoId : 0}}"
                         method="post" th:object="${productoAEditar}">
                         <div class="modal-header border-secondary">
@@ -257,7 +258,8 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold">Enlace o Ruta de la Imagen</label>
-                                <input type="text" th:field="*{imagen}" class="form-control">
+                                <input type="text" th:field="*{imagen}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback d-block" th:errors="*{imagen}"></div>
                                 <div class="form-text text-white-50 small">Opcional. Puedes usar un enlace web
                                     (http/https) o una ruta local.</div>
                             </div>

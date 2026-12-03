@@ -60,35 +60,41 @@
                         <div class="row">
                             <div class="mb-3 col-md-6">
                                 <label for="cNombres" class="form-label fw-bold">Nombres</label>
-                                <input type="text" class="form-control form-control-lg" id="cNombres" th:field="*{nombres}">
+                                <input type="text" class="form-control form-control-lg" id="cNombres" th:field="*{nombres}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback d-block" th:errors="*{nombres}"></div>
                             </div>
                             <div class="mb-3 col-md-6">
                                 <label for="cApellidos" class="form-label fw-bold">Apellidos</label>
-                                <input type="text" class="form-control form-control-lg" id="cApellidos" th:field="*{apellidos}">
+                                <input type="text" class="form-control form-control-lg" id="cApellidos" th:field="*{apellidos}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback d-block" th:errors="*{apellidos}"></div>
                             </div>
                         </div>
                         <div class="row">
                             <div class="mb-3 col-md-6">
                                 <label for="cEmail" class="form-label fw-bold">Correo Electrónico</label>
-                                <input type="email" class="form-control form-control-lg" id="cEmail" th:field="*{correo}">
+                                <input type="email" class="form-control form-control-lg" id="cEmail" th:field="*{correo}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback d-block" th:errors="*{correo}"></div>
                             </div>
                             <div class="mb-3 col-md-6">
                                 <label for="cTelefono" class="form-label fw-bold">Teléfono / WhatsApp</label>
-                                <input type="tel" class="form-control form-control-lg" id="cTelefono" th:field="*{telefono}" placeholder="+51 ...">
+                                <input type="tel" class="form-control form-control-lg" id="cTelefono" th:field="*{telefono}" placeholder="+51 ..." th:errorclass="is-invalid">
+                                <div class="invalid-feedback d-block" th:errors="*{telefono}"></div>
                             </div>
                         </div>
                         <div class="mb-3">
                             <label for="cAsunto" class="form-label fw-bold">Asunto</label>
-                            <select class="form-select form-select-lg" id="cAsunto" th:field="*{asunto}">
+                            <select class="form-select form-select-lg" id="cAsunto" th:field="*{asunto}" th:errorclass="is-invalid">
                                 <option value="Consulta de producto">Consulta de producto</option>
                                 <option value="Seguimiento de pedido">Seguimiento de pedido</option>
                                 <option value="Asesoría de riego / cuidado">Asesoría de riego / cuidado</option>
                                 <option value="Ventas por mayor">Ventas por mayor</option>
                             </select>
+                            <div class="invalid-feedback d-block" th:errors="*{asunto}"></div>
                         </div>
                         <div class="mb-4">
                             <label for="cMensaje" class="form-label fw-bold">Mensaje</label>
-                            <textarea class="form-control form-control-lg" id="cMensaje" th:field="*{mensaje}" rows="4"></textarea>
+                            <textarea class="form-control form-control-lg" id="cMensaje" th:field="*{mensaje}" rows="4" th:errorclass="is-invalid"></textarea>
+                            <div class="invalid-feedback d-block" th:errors="*{mensaje}"></div>
                         </div>
                         <div class="mb-4 form-check">
                             <input type="checkbox" class="form-check-input" id="cAcepto" th:field="*{acepto}">

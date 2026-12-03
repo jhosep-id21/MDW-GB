@@ -7,6 +7,19 @@ modalAcceso?.addEventListener('show.bs.modal', evento => {
     aviso.classList.toggle('d-none', !mensaje);
 });
 
+if (modalAcceso?.dataset.reabrir === 'true') {
+    bootstrap.Modal.getOrCreateInstance(modalAcceso).show();
+}
+
+function mostrarErroresRegistro(formulario, errores = {}) {
+    formulario.querySelectorAll('[data-error-campo]').forEach(aviso => {
+        const mensaje = errores[aviso.dataset.errorCampo] || '';
+        aviso.textContent = mensaje;
+        const campo = formulario.querySelector('[aria-describedby="' + aviso.id + '"]');
+        campo.classList.toggle('is-invalid', Boolean(mensaje));
+    });
+}
+
 function irARegistro(evento) {
     evento?.preventDefault();
     document.getElementById('pestana-registro')?.click();
@@ -27,6 +40,8 @@ function mostrarMensaje(id, texto, exito = false) {
 
 async function crearCuenta(evento) {
     evento.preventDefault();
+    const formulario = evento.currentTarget;
+    mostrarErroresRegistro(formulario);
     mostrarMensaje('registro-error', '');
     mostrarMensaje('registro-aviso', '');
 
@@ -37,7 +52,6 @@ async function crearCuenta(evento) {
     const repetirClave = document.getElementById('registro-clave-repetida')?.value;
 
     try {
-        const formulario = evento.currentTarget;
         const respuesta = await fetch(formulario.dataset.url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', [formulario.dataset.csrfHeader]: formulario.dataset.csrf },
@@ -46,7 +60,11 @@ async function crearCuenta(evento) {
 
         if (!respuesta.ok) {
             const error = await respuesta.json().catch(() => ({}));
-            mostrarMensaje('registro-error', error.mensaje || 'No se pudo crear la cuenta. Inténtalo nuevamente.');
+            if (error.campos && Object.keys(error.campos).length > 0) {
+                mostrarErroresRegistro(formulario, error.campos);
+            } else {
+                mostrarMensaje('registro-error', error.mensaje || 'No se pudo crear la cuenta. Inténtalo nuevamente.');
+            }
             return false;
         }
 

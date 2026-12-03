@@ -246,9 +246,12 @@ class GreenbyteApplicationTests {
         mvc.perform(post("/gestor/categorias").session(sesion)
                         .param("nombre", " Planta navideña ").param("token", "token-de-prueba"))
                 .andExpect(redirectedUrl("/gestor/categorias"));
-        mvc.perform(post("/gestor/categorias").session(sesion)
+        var duplicada = mvc.perform(post("/gestor/categorias").session(sesion)
                         .param("nombre", "PLANTA NAVIDEÑA").param("token", "token-de-prueba"))
-                .andExpect(flash().attribute("error", "Ya existe una categoría con ese nombre."));
+                .andExpect(redirectedUrl("/gestor/categorias")).andReturn();
+        mvc.perform(get("/gestor/categorias").session(sesion).flashAttrs(duplicada.getFlashMap()))
+                .andExpect(content().string(containsString("Ya existe una categoría con ese nombre.")))
+                .andExpect(content().string(containsString("value=\"PLANTA NAVIDE&Ntilde;A\"")));
         Categoria categoria = categorias.findAll().stream()
                 .filter(item -> item.getNombre().equals("Planta navideña"))
                 .findFirst().orElseThrow();
@@ -486,7 +489,8 @@ class GreenbyteApplicationTests {
                 """;
         mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON).content(registro))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensaje").value("Las contraseñas no coinciden."));
+                .andExpect(jsonPath("$.mensaje").value("Las contraseñas no coinciden."))
+                .andExpect(jsonPath("$.campos.repetirClave").value("Las contraseñas no coinciden."));
         assertTrue(usuarios.findByCorreo("validacion-modal@example.com").isEmpty());
         mvc.perform(post("/crear").contentType(MediaType.APPLICATION_JSON)
                         .content(registro.replace("otra1234", "prueba123")))

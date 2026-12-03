@@ -83,7 +83,7 @@ public class CampaniaController {
         if (categoriaId != null) {
             destino = categorias.findById(categoriaId).orElse(null);
             if (destino == null) {
-                errores.reject("campania.categoria", "Selecciona una categoría válida");
+                errores.rejectValue("categoria", "campania.categoria", "Selecciona una categoría válida");
             }
         }
         Campania campania = id == null ? new Campania() : buscarCampania(id);

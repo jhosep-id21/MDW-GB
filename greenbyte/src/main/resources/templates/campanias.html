@@ -55,11 +55,12 @@
                         </div>
                         <div class="mb-3">
                             <label for="categoriaId" class="form-label">Destino del botón</label>
-                            <select class="form-select" name="categoriaId" id="categoriaId">
+                            <select class="form-select" name="categoriaId" id="categoriaId" th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid' : ''">
                                 <option value="">Todo el catálogo</option>
                                 <option th:each="categoria : ${categorias}" th:value="${categoria.id}"
                                         th:text="${categoria.nombre}" th:selected="${categoria.id == categoriaId}"></option>
                             </select>
+                            <div class="invalid-feedback d-block" th:errors="*{categoria}"></div>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" th:field="*{activa}">

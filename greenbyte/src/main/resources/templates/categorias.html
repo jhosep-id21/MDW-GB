@@ -20,20 +20,20 @@
         <p th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></p>
         <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
 
-        <form novalidate method="post" th:action="@{/gestor/categorias}" class="bg-white border rounded-3 p-3 mb-4">
+        <form novalidate method="post" th:action="@{/gestor/categorias}" th:object="${nombreCategoria}" class="bg-white border rounded-3 p-3 mb-4">
             <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
             <input th:if="${categoriaEditada != null}" type="hidden" name="id" th:value="${categoriaEditada.id}">
             <label for="nombre-categoria" class="form-label fw-semibold"
                    th:text="${categoriaEditada == null ? 'Nueva categoría' : 'Editar categoría'}">Nueva categoría</label>
             <div class="d-flex flex-wrap gap-2 align-items-center">
-                <input class="form-control w-auto flex-grow-1" id="nombre-categoria" name="nombre"
- placeholder="Ej. Planta navideña"
-                       th:value="${categoriaEditada?.nombre}">
+                <input class="form-control w-auto flex-grow-1" id="nombre-categoria" th:field="*{nombre}" th:errorclass="is-invalid"
+ placeholder="Ej. Planta navideña">
                 <button class="btn btn-success" type="submit"
                         th:text="${categoriaEditada == null ? 'Agregar categoría' : 'Guardar cambios'}">Agregar categoría</button>
                 <a th:if="${categoriaEditada != null}" class="btn btn-outline-secondary"
                    th:href="@{/gestor/categorias}">Cancelar</a>
             </div>
+            <div class="invalid-feedback d-block" th:errors="*{nombre}"></div>
         </form>
 
         <section class="col-lg-7" aria-labelledby="categorias-guardadas">

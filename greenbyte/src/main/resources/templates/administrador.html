@@ -23,28 +23,27 @@
         <section th:if="${usuarioEditado != null}" class="bg-white border rounded-3 p-4 mb-4">
             <h2 class="h4 titulo-editorial mb-3">Editar usuario</h2>
             <p th:text="${usuarioEditado.correo}"></p>
-            <form novalidate method="post" th:action="@{/administrador/usuarios/{id}(id=${usuarioEditado.id})}">
+            <form novalidate method="post" th:object="${edicionUsuario}" th:action="@{/administrador/usuarios/{id}(id=${usuarioEditado.id})}">
                 <input type="hidden" name="token" th:value="${session.tokenCambioRol}">
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
                         <label class="form-label" for="usuario-nombre">Nombre</label>
-                        <input class="form-control" id="usuario-nombre" name="nombre"
-                               th:value="${usuarioEditado.nombre}">
+                        <input class="form-control" id="usuario-nombre" th:field="*{nombre}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback d-block" th:errors="*{nombre}"></div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="usuario-telefono">Teléfono</label>
-                        <input class="form-control" id="usuario-telefono" name="telefono" type="tel"
-                               th:value="${usuarioEditado.telefono}">
+                        <input class="form-control" id="usuario-telefono" type="tel" th:field="*{telefono}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback d-block" th:errors="*{telefono}"></div>
                     </div>
-                    <div class="col-md-4" th:with="rol=${usuarioEditado.acceso?.toString()}">
+                    <div class="col-md-4">
                         <label class="form-label" for="usuario-acceso">Rol asignado</label>
-                        <select class="form-select" id="usuario-acceso" name="acceso">
-                            <option value="U" th:if="${usuarioEditado.correo != session.usuario}"
-                                    th:selected="${rol != 'A' and rol != 'G'}">Cliente</option>
-                            <option value="G" th:if="${usuarioEditado.correo != session.usuario}"
-                                    th:selected="${rol == 'G'}">Gestor</option>
-                            <option value="A" th:selected="${rol == 'A'}">Administrador</option>
+                        <select class="form-select" id="usuario-acceso" th:field="*{acceso}" th:errorclass="is-invalid">
+                            <option value="U" th:if="${usuarioEditado.correo != session.usuario}">Cliente</option>
+                            <option value="G" th:if="${usuarioEditado.correo != session.usuario}">Gestor</option>
+                            <option value="A">Administrador</option>
                         </select>
+                        <div class="invalid-feedback d-block" th:errors="*{acceso}"></div>
                     </div>
                 </div>
                 <button class="btn btn-success" type="submit">Guardar cambios</button>
